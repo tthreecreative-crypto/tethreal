@@ -288,6 +288,7 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .tpl pre{margin:0;font:13px/1.5 "Manrope",system-ui,sans-serif;white-space:pre-wrap;max-height:7.5em;overflow:hidden;color:var(--mute)}
 .igl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}#igEd:not([hidden]){display:grid;gap:18px}
 @media(max-width:900px){.igl{grid-template-columns:1fr}}
+.mbsaved{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.mbsaved>.note{grid-column:1/-1}
 .igri{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);width:100%}.igri.on{border-color:var(--blue);background:var(--blue2)}.igri small{color:var(--mute)}
 .wsw{position:relative}.wsdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--card);box-shadow:0 0 0 0 rgba(231,11,75,.5);animation:ppulse 2s ease-in-out infinite;pointer-events:none}
 .bpi .wsn{display:inline-flex;align-items:center;gap:4px}.bpi .wsn::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -790,10 +791,12 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
    <div class="panel" style="margin-top:18px"><h3>Konten teratas</h3><div id="pfTop" class="scroll"></div><p class="note" id="pfInsight" data-nt style="margin-bottom:0"></p></div>
   </section>
   <section id="v-bulanan" hidden>
-   <div class="panel"><h3>Report bulanan gabungan</h3>
+   <div class="panel"><div class="mhead" style="margin-bottom:10px;align-items:center"><h3 style="margin:0">Report bulanan tersimpan</h3><span class="sp"></span><button class="btn ghost sm" id="mbNew" type="button">+ Report bulanan baru</button></div><div id="mbSaved" class="iglist mbsaved" data-nt></div></div>
+   <div class="panel" style="margin-top:18px"><h3>Report bulanan gabungan</h3>
+    <div class="igrow"><label>Bulan<input type="month" id="mbMonth"></label><label>Nama report<input id="mbName" maxlength="60" autocomplete="off"></label></div>
     <div class="igrow"><label>Judul<input id="mbTitle" maxlength="60" autocomplete="off"></label><label>Dari<input type="date" id="mbStart"></label><label>Sampai<input type="date" id="mbEnd"></label><label>Bahasa report<select id="mbLang"><option value="en">English</option><option value="id">Indonesia</option></select></label><label>Akun<select id="mbAcc" data-nt></select></label></div>
     <h3 style="margin-top:18px">Isi report</h3><p class="note" style="margin-top:0">Pilih bagian yang mau dimasukkan. Report Instagram dan TikTok dipilih otomatis berdasarkan periode, atau pilih sendiri dari daftar.</p><div id="mbSecs" class="mbsecs"></div></div>
-   <div class="panel" style="margin-top:18px"><div class="mhead" style="margin-bottom:12px;align-items:center"><h3 style="margin:0">Preview</h3><span class="note sp" id="mbInfo" data-nt></span><button class="btn ghost sm" id="mbMailBtn" type="button" aria-expanded="false" aria-controls="mbMail">Kirim email</button><button class="btn sm" id="mbPdf">Unduh PDF</button></div>
+   <div class="panel" style="margin-top:18px"><div class="mhead" style="margin-bottom:12px;align-items:center"><h3 style="margin:0">Preview</h3><span class="note sp"><span id="mbInfo" data-nt></span> <span id="mbMsg" data-nt></span></span><button class="btn ghost sm" id="mbDel" type="button" style="color:var(--red)" hidden>Hapus</button><button class="btn ghost sm" id="mbSave" type="button">Simpan report</button><button class="btn ghost sm" id="mbMailBtn" type="button" aria-expanded="false" aria-controls="mbMail">Kirim email</button><button class="btn sm" id="mbPdf">Unduh PDF</button></div>
     <div id="mbMail" class="mbmail" hidden><h3 style="margin:0 0 4px">Kirim report ini lewat email</h3><p class="note" style="margin-top:0">Report persis seperti preview di bawah dikirim sebagai lampiran PDF. Daftar email tersimpan untuk semua anggota workspace.</p>
      <form id="arForm" class="arf" autocomplete="off"><input id="arEmail" type="email" maxlength="120" placeholder="nama@kantor.com" aria-label="Email penerima"><button class="btn ghost sm" type="submit">Tambah</button></form>
      <div id="arList" class="arl" data-nt></div>
@@ -917,7 +920,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301050"></script>
+<script src="app.js?v=202611301110"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
