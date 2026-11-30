@@ -1052,12 +1052,24 @@ function rpParse(text,pf){const RAW=String(text||'').replace(/\u00a0/g,' ').spli
   else if(/followers|pengikut/.test(all))slot='followers';
   return {fields:R,slot,soft:[]}}
  {const vl=low.filter(l=>/\b(views|tayangan)\s*$/.test(l)).length;if((/\blatest\b|\bterbaru\b/.test(all)&&/\b(follows|mengikuti)\b/.test(all)&&/\b(viewers|penonton|pemirsa)\b/.test(all)&&vl>=2)||vl>=4)return {fields:{},slot:'other',soft:[],list:true}}
+ const USED=new Set();
+ {/* Instagram "All content" cards: label row, value row, "+41.2% vs. Oct 29" row */
+  const CH=[['_nfv',/(non-?follower views|tayangan (?:dari )?bukan pengikut)/],['_fv',/(follower views|tayangan (?:dari )?pengikut)/],['netFollowers',/(net followers|pengikut bersih)/],['interactions',/\b(interactio\w*|interaksi)/],['viewers',/\b(viewers|penonton|pemirsa)\b/],['views',/\b(views|tayangan)\b/],['_x',/\b(follo\w*|non-?f\w*|intera\w*|view\w*|tayang\w*)\b/]];
+  const TOK=/--|[+\-−]?\d[\d.,]*(?:\s?(?:rb|jt|[KkMm])(?![a-z]))?(?![\d%.,])/g;const C={};
+  for(let i=0;i<L.length-1;i++){const lo=low[i];if(/\d/.test(lo))continue;const hits=[];CH.forEach(([k,re])=>{const g=new RegExp(re.source,'g');let m;while((m=g.exec(lo))){const a=m.index,b=a+m[0].length;if(!hits.some(h=>a<h.b&&b>h.a))hits.push({k,a,b})}});
+   if(hits.length<2||!hits.some(h=>h.k==='views'||h.k==='_fv'||h.k==='viewers'))continue;hits.sort((x,y)=>x.a-y.a);const tk=L[i+1].match(TOK)||[];if(tk.length!==hits.length)continue;
+   hits.forEach((h,j)=>{if(h.k==='_x'||tk[j]==='--')return;const v=igNum(tk[j]);if(v!=null&&C[h.k]===undefined)C[h.k]=h.k==='netFollowers'?v:Math.abs(v)});USED.add(i);USED.add(i+1);
+   const dl=L[i+2]||'';const D=[...dl.matchAll(/([+\-−]\d+(?:[.,]\d+)?)\s*%/g)].map(m=>({v:igNum(m[1].replace('−','-')),p:(m.index+m[0].length/2)/Math.max(1,dl.length)}));
+   if(D.length){USED.add(i+2);const H=hits.map(h=>({k:h.k,p:((h.a+h.b)/2)/Math.max(1,lo.length)}));D.forEach(d=>{let best=null;H.forEach(h=>{const dd=Math.abs(h.p-d.p);if(!best||dd<best.d)best={k:h.k,d:dd}});if(best&&best.d<.12&&C['%'+best.k]===undefined)C['%'+best.k]=d.v})}}
+  if(C.views!=null)set('views',C.views);if(C.viewers!=null)set('viewers',C.viewers);if(C.netFollowers!=null)set('netFollowers',C.netFollowers);if(C.interactions!=null)set('interactions',C.interactions);
+  if(C.views!=null&&C['%views']!=null&&C['%views']>-100){const pv=Math.round(C.views/(1+C['%views']/100));if(pv>0)set('viewsPrev',pv)}
+  if(C._fv!=null&&C._nfv!=null&&C._fv+C._nfv>0){set('pctFol',Math.round(C._fv/(C._fv+C._nfv)*1000)/10);set('pctNon',Math.round(C._nfv/(C._fv+C._nfv)*1000)/10)}}
  header([['views',/\b(views|tayangan)\b/],['netFollowers',/(net followers|pengikut bersih)/],['interactions',/\b(interactio\w*|interaksi)/]]);
  L.forEach((l,i)=>{const lo=low[i];let m=lo.match(/(\d[\d.,]*)\s*(unfollows|berhenti mengikuti)/);if(m)set('unfollows',Math.abs(igNum(m[1])));
   m=lo.match(/([+]?\d[\d.,]*)\s*(follows|mengikuti)\b/);if(m&&!/unfollows|berhenti/.test(lo))set('follows',Math.abs(igNum(m[1])));
   m=lo.match(/(\d+(?:[.,]\d+)?)\s*%\s*(non-followers|non followers|bukan pengikut)/);if(m)set('pctNon',igNum(m[1]));
   m=lo.match(/(\d+(?:[.,]\d+)?)\s*%\s*(followers|pengikut)\b/);if(m&&!/non|bukan/.test(lo))set('pctFol',igNum(m[1]));
-  m=lo.match(/([+\-−]?\d+(?:[.,]\d+)?)\s*%\s*(since|vs|sejak|dibanding)/);if(m)set('folPct',igNum(m[1]))});
+  m=lo.match(/([+\-−]?\d+(?:[.,]\d+)?)\s*%\s*(since|vs|sejak|dibanding)/);if(m&&!USED.has(i))set('folPct',igNum(m[1]))});
  for(let i=0;i<L.length-1;i++){if(!/^(followers|pengikut)$/.test(low[i]))continue;const n=igNums(L[i+1]).filter(x=>!/%/.test(x.raw)&&!/^[+\-−]/.test(x.raw));if(n.length&&n[0].v>=10){set('followers',n[0].v);const pm=(L[i+2]||'').match(/^([+\-−]?\d+(?:[.,]\d+)?)\s*%$/);if(pm)set('folPct',igNum(pm[1]))}break}
  lab(/^(followers|pengikut)\b(?!\s*bersih)/,'followers',{not:/%|net|non|growth|pertumbuhan|by follows|over time/});
  {let pct=s=>{const m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*%/);return m?parseFloat(m[1].replace(',','.')):null};
