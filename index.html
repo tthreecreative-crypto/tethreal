@@ -289,6 +289,8 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .igl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}#igEd:not([hidden]){display:grid;gap:18px}
 @media(max-width:900px){.igl{grid-template-columns:1fr}}
 .mbhint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:14px}
+.cvr{display:flex;gap:14px;align-items:center;margin-top:8px}.cvr img{width:72px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--bg2);flex:none}.cvr>div{display:grid;gap:3px;min-width:0}.cvr strong{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvr-b{display:flex;gap:8px;margin-top:4px}
+.fdacc{width:auto;min-width:170px;max-width:240px;padding:8px 12px;border-radius:12px}
 .mbsaved{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.mbsaved>.note{grid-column:1/-1}
 .igri{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);width:100%}.igri.on{border-color:var(--blue);background:var(--blue2)}.igri small{color:var(--mute)}
 .wsw{position:relative}.wsdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--card);box-shadow:0 0 0 0 rgba(231,11,75,.5);animation:ppulse 2s ease-in-out infinite;pointer-events:none}
@@ -763,7 +765,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
   </section>
   
   <section id="v-feed" hidden>
-   <div class="panel"><div class="mhead" style="margin-bottom:14px;align-items:center"><div class="chips" id="fdPf"><button class="chip" data-fp="ig">Instagram</button><button class="chip" data-fp="tt">TikTok</button></div><label class="rem" style="margin:0"><input type="checkbox" id="fdAll"> Sertakan ide</label><button class="btn ghost sm" data-open-ap>Link approval</button><span class="note sp"><span class="hint-fine">Seret satu kotak ke kotak lain untuk menukar jadwalnya.</span><span class="hint-touch">Ketuk kotak untuk mengubah jadwalnya.</span></span></div>
+   <div class="panel"><div class="mhead" style="margin-bottom:14px;align-items:center"><div class="chips" id="fdPf"><button class="chip" data-fp="ig">Instagram</button><button class="chip" data-fp="tt">TikTok</button></div><select id="fdAcc" class="fdacc" aria-label="Akun" data-nt></select><label class="rem" style="margin:0"><input type="checkbox" id="fdAll"> Sertakan ide</label><button class="btn ghost sm" data-open-ap>Link approval</button><span class="note sp"><span class="hint-fine">Seret satu kotak ke kotak lain untuk menukar jadwalnya.</span><span class="hint-touch">Ketuk kotak untuk mengubah jadwalnya.</span></span></div>
     <div class="igwrap"><div class="ighead" id="fdHead"></div><div class="iggrid" id="fdGrid"></div></div></div>
   </section>
   <section id="v-idebank" hidden>
@@ -898,6 +900,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <label>Script<textarea id="fScr" rows="5" placeholder="Naskah / alur video: hook, scene, voice over, teks di layar…"></textarea></label>
  <label>Link postingan<input id="fUrl" inputmode="url" placeholder="https://www.instagram.com/p/…" maxlength="400" autocomplete="off"></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="fTpl" data-nt aria-label="Pakai template" style="width:auto;min-width:180px;flex:1 1 180px"></select></div>
+ <div class="fbox" id="fCoverBox" hidden><div class="fhead"><strong>Cover Reels</strong><button type="button" class="btn ghost sm" id="fCovBtn">Pilih cover</button><input type="file" id="fCovIn" accept="image/*" hidden></div><div id="fCover"></div></div>
  <div class="fbox"><div class="fhead"><strong>File konten (video / carousel)</strong><button type="button" class="btn ghost sm" id="fUpBtn">Upload file</button><input type="file" id="fUpIn" accept="video/*,image/*" multiple hidden></div><p class="note" id="fUpHint" style="margin:4px 0 0;font-size:12px">Bisa juga tempel (Ctrl+V / Cmd+V) atau seret file ke kotak ini.</p><div id="fProg"></div><div id="fFiles" style="display:grid;gap:8px"></div><p class="note" style="margin:0;font-size:12px">Untuk carousel, pilih semua gambar sekaligus lalu atur urutannya dengan ↑ ↓. File disimpan di Google Drive milik yang meng-upload, dan semua anggota tim bisa membuka serta mengunduhnya.</p></div>
  <div class="dact"><button type="button" class="btn ghost" id="delBtn" hidden style="margin-right:auto;color:var(--red)">Hapus</button><button type="button" class="btn ghost" id="cancelBtn">Batal</button><button class="btn" type="submit" id="fSave">Simpan</button></div>
 </form></dialog>
@@ -928,7 +931,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301140"></script>
+<script src="app.js?v=202611301320"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
