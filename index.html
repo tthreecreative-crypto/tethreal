@@ -275,6 +275,7 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .igav{width:56px;height:56px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f9a825,#e70b4b,#8b5cf6);display:grid;place-items:center}.igav i{width:100%;height:100%;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 15px "Manrope",sans-serif;font-style:normal;border:3px solid var(--card)}
 .iggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .igt{position:relative;aspect-ratio:3/4;overflow:hidden;cursor:grab;background:var(--bg2);border-radius:2px}.igt .img{position:absolute;inset:0;background-size:cover;background-position:center}
+.igemb{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--bg2)}.igemb iframe{position:absolute;left:0;top:0;width:400px;height:640px;border:0;transform-origin:0 0;pointer-events:none}
 .igt .ph{position:absolute;inset:0;padding:10px;color:#fff;font-weight:800;font-size:13px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .igt .ic{position:absolute;top:6px;right:7px;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .igt .dt{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
@@ -931,7 +932,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301320"></script>
+<script src="app.js?v=202611301340"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
