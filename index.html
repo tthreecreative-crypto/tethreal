@@ -435,8 +435,8 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 #igForm fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}#igForm legend{font-weight:800;padding:0 6px}#igForm label{font-size:13px;font-weight:600;display:grid;gap:4px}#igForm label.auto input{background:#fff6cf;border-color:#e8a317;color:#111a33}
 .igprev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;position:relative}.igprev .rp-page{transform-origin:0 0;position:absolute;top:0;left:0}
 .rp-page{width:1123px;height:794px;background:#fff;color:#111;font-family:"Manrope",system-ui,sans-serif;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rp-hd{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:30px 46px 14px;border-bottom:3px solid #111}.rp-hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;color:#111;line-height:1.2}.rp-hd h1 span{margin-left:16px}
-.rp-logo{max-height:58px;max-width:210px;object-fit:contain}
+.rp-hd{display:flex;align-items:center;justify-content:space-between;gap:20px;height:84px;flex:none;box-sizing:border-box;padding:16px 46px 10px;border-bottom:3px solid #111;overflow:hidden}.rp-hd h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;color:#111;line-height:1.2}.rp-hd h1 span{margin-left:16px}
+.rp-logo{max-height:50px;max-width:190px;object-fit:contain;flex:none}
 .rp-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 3px minmax(0,1fr);gap:26px;padding:22px 46px 18px;min-height:0}.rp-div{background:#111;margin:4px 0}
 .rp-col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}.rp-top{display:flex;gap:18px;align-items:flex-start}
 .rp-fbox{border:3px solid #111;padding:10px 16px;min-width:150px;flex:none}.rp-fbox small{display:inline;font-size:12px;color:#555;font-weight:600}.rp-fbox>small:first-child{display:block;font-size:14px;color:#111;font-weight:700}.rp-fbox b{display:block;font-size:30px;font-weight:800;margin:2px 0}.rp-fbox em{font-style:normal;font-size:12px;font-weight:700}
@@ -934,7 +934,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301725"></script>
+<script src="app.js?v=202611301740"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
