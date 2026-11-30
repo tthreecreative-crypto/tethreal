@@ -292,6 +292,7 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .mbhint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:14px}
 .cvr{display:flex;gap:14px;align-items:center;margin-top:8px}.cvr img{width:72px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:var(--bg2);flex:none}.cvr>div{display:grid;gap:3px;min-width:0}.cvr strong{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvr-b{display:flex;gap:8px;margin-top:4px}
 .fdacc{width:auto;min-width:170px;max-width:240px;padding:8px 12px;border-radius:12px}
+.igal{display:grid;gap:10px}.igai{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}.igai .t{flex:1;min-width:0;display:grid;gap:2px}.igai .pf{flex:none}.igaerr{color:var(--red);font-size:12.5px}
 .mbsaved{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.mbsaved>.note{grid-column:1/-1}
 .igri{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);width:100%}.igri.on{border-color:var(--blue);background:var(--blue2)}.igri small{color:var(--mute)}
 .wsw{position:relative}.wsdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--card);box-shadow:0 0 0 0 rgba(231,11,75,.5);animation:ppulse 2s ease-in-out infinite;pointer-events:none}
@@ -756,6 +757,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
   <section id="v-kanban" hidden><div class="kan" id="kan"></div><p class="note"><span class="hint-fine">Seret kartu antar kolom untuk mengubah status.</span><span class="hint-touch">Ketuk kartu untuk mengubah status atau jadwalnya.</span></p></section>
   <section id="v-analytics" hidden>
    <div class="row2"><div class="panel"><h3>Konten per status</h3><div class="bars" id="bars2"></div></div><div class="panel"><h3>Konten per pilar</h3><div class="bars" id="bars3"></div></div></div>
+   <div class="panel" style="margin-top:18px"><h3>Instagram: insight otomatis</h3><div id="igaBox"></div></div>
    <div class="panel" style="margin-top:18px"><h3>Integrasi Google</h3><div id="gStatus"></div><div class="dact" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" id="gConnect">Hubungkan Google</button><button class="btn ghost sm" id="gDisconnect" hidden>Putuskan</button></div>
     <p class="note" style="margin:12px 0 0">Master file berisi semua data workspace ini (konten, report, Live, ide, template, akun, receipt & Report Ads, dan riwayat chat tim), disimpan di folder <b>te.threal</b> di Google Drive. Setiap bulan otomatis dibuat salinan di subfolder <b>Arsip</b>.</p>
     <div class="dact" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="drvSave">Simpan ke Drive</button><button class="btn ghost sm" id="drvLoad">Pulihkan dari Drive</button></div>
@@ -932,7 +934,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301340"></script>
+<script src="app.js?v=202611301445"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
