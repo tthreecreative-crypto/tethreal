@@ -1048,7 +1048,8 @@ function rpParse(text,pf){const RAW=String(text||'').replace(/\u00a0/g,' ').spli
   else if(/\blikes\b|\bcomments\b|\bshares\b|\bsuka\b|komentar|dibagikan/.test(all))slot='engage';
   else if(/followers|pengikut/.test(all))slot='followers';
   return {fields:R,slot,soft:[]}}
- header([['views',/\b(views|tayangan)\b/],['netFollowers',/(net followers|pengikut bersih)/],['interactions',/\b(interactions|interaksi)\b/]]);
+ {const vl=low.filter(l=>/\b(views|tayangan)\s*$/.test(l)).length;if((/\blatest\b|\bterbaru\b/.test(all)&&/\b(follows|mengikuti)\b/.test(all)&&/\b(viewers|penonton|pemirsa)\b/.test(all)&&vl>=2)||vl>=4)return {fields:{},slot:'other',soft:[],list:true}}
+ header([['views',/\b(views|tayangan)\b/],['netFollowers',/(net followers|pengikut bersih)/],['interactions',/\b(interactio\w*|interaksi)/]]);
  L.forEach((l,i)=>{const lo=low[i];let m=lo.match(/(\d[\d.,]*)\s*(unfollows|berhenti mengikuti)/);if(m)set('unfollows',Math.abs(igNum(m[1])));
   m=lo.match(/([+]?\d[\d.,]*)\s*(follows|mengikuti)\b/);if(m&&!/unfollows|berhenti/.test(lo))set('follows',Math.abs(igNum(m[1])));
   m=lo.match(/(\d+(?:[.,]\d+)?)\s*%\s*(non-followers|non followers|bukan pengikut)/);if(m)set('pctNon',igNum(m[1]));
@@ -1056,9 +1057,10 @@ function rpParse(text,pf){const RAW=String(text||'').replace(/\u00a0/g,' ').spli
   m=lo.match(/([+\-−]?\d+(?:[.,]\d+)?)\s*%\s*(since|vs|sejak|dibanding)/);if(m)set('folPct',igNum(m[1]))});
  for(let i=0;i<L.length-1;i++){if(!/^(followers|pengikut)$/.test(low[i]))continue;const n=igNums(L[i+1]).filter(x=>!/%/.test(x.raw)&&!/^[+\-−]/.test(x.raw));if(n.length&&n[0].v>=10){set('followers',n[0].v);const pm=(L[i+2]||'').match(/^([+\-−]?\d+(?:[.,]\d+)?)\s*%$/);if(pm)set('folPct',igNum(pm[1]))}break}
  lab(/^(followers|pengikut)\b(?!\s*bersih)/,'followers',{not:/%|net|non|growth|pertumbuhan|by follows|over time/});
- {const pct=s=>{const m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*%/);return m?parseFloat(m[1].replace(',','.')):null};
+ {let pct=s=>{const m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*%/);return m?parseFloat(m[1].replace(',','.')):null};
   const pctAfter=i=>{const a=pct(L[i]);if(a!=null&&/[a-z]/i.test(L[i].replace(/(\d+(?:[.,]\d+)?)\s*%/,'')))return a;const b=pct(L[i+1]);return b!=null?b:a};
-  const gi=low.findIndex(l=>/^(gender|jenis kelamin)\b/.test(l));
+  const dec=L.some(l=>/\d[.,]\d\s*%/.test(l));const pct0=pct;pct=x=>{const v=pct0(x);if(v==null)return v;const m=String(x).match(/(\d+(?:[.,]\d+)?)\s*%/);return dec&&m&&!/[.,]/.test(m[1])&&v>=10&&v<100?v/10:v};
+  let gi=low.findIndex(l=>/^(gender|jenis kelamin)\b/.test(l));if(gi<0){const wi=low.findIndex(l=>/^(women|perempuan|wanita)$/.test(l));if(wi>=0&&low.slice(wi,wi+5).some(l=>/^(men|laki-laki|pria)$/.test(l)))gi=wi}
   if(gi>=0){for(let i=gi;i<Math.min(L.length,gi+8);i++){if(/^(women|perempuan|wanita)\b/.test(low[i])){const v=pctAfter(i);if(v!=null)set('women',v)}if(/^(men|laki-laki|pria)\b/.test(low[i])){const v=pctAfter(i);if(v!=null)set('men',v)}}}
   [['age1317','13','17'],['age1824','18','24'],['age2534','25','34'],['age3544','35','44'],['age4554','45','54'],['age5564','55','64'],['age65','65','+']].forEach(([k,a,b])=>{const re=b==='+'?/^65\s*\+/:new RegExp('^'+a+'\\s*[-–]\\s*'+b+'(?!\\d)');
    for(let i=0;i<L.length;i++){if(re.test(low[i])){const v=pctAfter(i);if(v!=null){set(k,v);break}}}});
@@ -1085,6 +1087,7 @@ function rpParse(text,pf){const RAW=String(text||'').replace(/\u00a0/g,' ').spli
   for(let i=0;i<L.length;i++){if(!re.test(low[i]))continue;if(SEC[i]==='i'||(hasISec&&SEC[i]!=='v'))continue;let v=after(i,re);if(v==null)v=nextNum(i,2,ST);if(v!=null){set(k,Math.abs(v));break}}});
  if(/follower growth|pertumbuhan (pengikut|follower)/.test(all))slot='followers';
  else if(/(gender|age range|top locations|follower active times|jenis kelamin|rentang usia|lokasi teratas)/.test(all)&&!/views by content type/.test(all))slot='other';
+ else if(/profile activity|aktivitas profil/.test(all)&&!/views by content type|tayangan berdasarkan jenis konten/.test(all))slot='profile';
  else if(/views by content type|berdasarkan jenis konten|tayangan berdasarkan|top content|konten teratas|latest views viewers|terbaru tayangan/.test(all))slot='type';
  else if(/profile activity|aktivitas profil|profile visits|kunjungan profil/.test(all))slot='profile';
  else if(/unfollows|berhenti mengikuti|\bfollows\b/.test(all))slot='followers';
@@ -1274,9 +1277,9 @@ $('igLogo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)retur
 $('igLogoRm').onclick=()=>{kit().logo='';save();renderIG()};
 $('igFiles').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!IGR)return;const r=IGR;const en=LANG==='en';
  for(const f of files){const s={id:'local-'+uid('s'),slot:'other',name:f.name,status:en?'Reading numbers…':'Membaca angka…'};SHOTURL[s.id]=URL.createObjectURL(f);r.shots.push(s);if(IGR===r)renderShots();
-  try{const w=await loadOCR();const {canvas}=await prepImage(f);const {data}=await w.recognize(canvas);const {fields,slot,soft}=rpParse(data.text,r.pf||'ig');let n=0;
+  try{const w=await loadOCR();const {canvas}=await prepImage(f);const {data}=await w.recognize(canvas);const {fields,slot,soft,list}=rpParse(data.text,r.pf||'ig');let n=0;
    if(fields.active)fields.active=activeTxt(fields.active,r.lang);Object.entries(fields).forEach(([k,v])=>{if(!PFX().fields.some(x=>x[0]===k)&&k!=='folPct')return;if(!has(r.m[k])||(r.auto&&r.auto[k]&&!(soft||[]).includes(k))){r.m[k]=v;r.auto=r.auto||{};r.auto[k]=1;n++}});
-   if(slot!=='other'&&!r.shots.some(x=>x!==s&&x.slot===slot))s.slot=slot;const rd=Object.keys(fields).length;s.status=n?(en?`${n} numbers read`:`${n} angka terbaca`):rd?(en?'Already filled from another screenshot':'Sudah terisi dari screenshot lain'):slot==='content'&&s.slot==='content'?(en?'Used as top posts':'Dipakai sebagai postingan teratas'):(en?'No numbers recognised':'Tidak ada angka terbaca')}
+   if(slot!=='other'&&!r.shots.some(x=>x!==s&&x.slot===slot))s.slot=slot;const rd=Object.keys(fields).length;s.status=n?(en?`${n} numbers read`:`${n} angka terbaca`):rd?(en?'Already filled from another screenshot':'Sudah terisi dari screenshot lain'):list?(en?'Content list: upload it in Content Performance to fill views per post':'Daftar konten: upload di menu Performa Konten untuk isi views per postingan'):slot==='content'&&s.slot==='content'?(en?'Used as top posts':'Dipakai sebagai postingan teratas'):(en?'No numbers recognised':'Tidak ada angka terbaca')}
   catch(err){s.status=en?'Could not read automatically, fill in manually':'Gagal dibaca otomatis, isi manual'}
   if(gLinked){try{const {f:up}=await uploadFile(f,()=>{});SHOTURL[up.id]=SHOTURL[s.id];s.id=up.id}catch(x){}}
   if(IGR===r){renderShots();renderIGForm();igSetDirty()}}};
@@ -1539,11 +1542,11 @@ function postParse(text){const L=String(text||'').replace(/ /g,' ').split(/\r?\
  return R}
 /* Screenshot Insights → Content (daftar banyak postingan): judul, tanggal, views */
 function listParse(text){const out=[];String(text||'').split(/\r?\n/).forEach(l=>{l=l.replace(/ /g,' ').trim();
- const m=l.match(/^(.*?)\s+(\d{1,2}\/\d{1,2}|\d{1,2}\s?[dhw]|\d{1,2}\s?(?:hari|jam|mgg))\s+(\d[\d.,]*\s?(?:[KkMm]|rb|jt)?)\s*(?:views|tayangan)?$/i);if(!m)return;
+ const m=l.match(/^(.*?)\s+(\d{1,2}\/\d{1,2}|\d{1,2}\s?[dhw]|[il]d|[1-6]4|\d{1,2}\s?(?:hari|jam|mgg))\s+(\d[\d.,]*\s?(?:[KkMm]|rb|jt)?)\s*(?:views|tayangan)?$/i);if(!m)return;
  const v=igNum(m[3].replace(/\s/g,''));if(v==null||v<1)return;const title=m[1].replace(/\.{2,}|…/g,' ').replace(/^[^A-Za-z\[\d]*(?:\S{0,4}\s+){0,2}?(?=[A-Z\[])/,'').trim();
  let date=null;const dm=m[2].match(/^(\d{1,2})\/(\d{1,2})$/);const now=new Date(today);
  if(dm){let y=now.getFullYear();const d=new Date(y,+dm[2]-1,+dm[1]);if(d-now>2*864e5)d.setFullYear(y-1);date=iso(d)}
- else{const rm=m[2].match(/(\d+)\s?(d|h|w|hari|jam|mgg)/i);const n=+rm[1],u=rm[2].toLowerCase();const d=new Date(now);if(u==='d'||u==='hari')d.setDate(d.getDate()-n);else if(u==='w'||u==='mgg')d.setDate(d.getDate()-7*n);date=iso(d)}
+ else{const rm=m[2].replace(/^[il]d$/i,'1d').replace(/^([1-6])4$/,'$1d').match(/(\d+)\s?(d|h|w|hari|jam|mgg)/i);const n=+rm[1],u=rm[2].toLowerCase();const d=new Date(now);if(u==='d'||u==='hari')d.setDate(d.getDate()-n);else if(u==='w'||u==='mgg')d.setDate(d.getDate()-7*n);date=iso(d)}
  out.push({title,date,views:v,rel:!dm})});return out}
 function listApply(rows){const en=LANG==='en';const words=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ ]/g,' ').split(/\s+/).filter(w=>w.length>=3);
  const P=posts().filter(p=>p.st==='pub'&&hasPf(p,'ig')&&(!PM.acc||accKey(p.acc)===PM.acc));let filled=0,had=0,miss=0;const used=new Set();
