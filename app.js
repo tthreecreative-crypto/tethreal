@@ -1120,7 +1120,8 @@ const FLD_EN={'% wanita':'% women','% pria':'% men','% usia 13–17':'% age 13�
 const addDays=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return iso(x)};
 const newIgr=pf=>{const e=new Date(today),s=new Date(today);s.setMonth(s.getMonth()-1);const last=igrs().filter(r=>r.brand===brand&&r.pf===pf).sort((a,b)=>b.end.localeCompare(a.end))[0];
  const other=igrs().filter(r=>r.brand===brand).sort((a,b)=>b.end.localeCompare(a.end))[0];
- return {id:uid('r'),pf,brand,handle:last?last.handle:other?other.handle:'',start:last?addDays(last.end,1):iso(s),end:last?addDays(last.end,31):iso(e),lang:last?last.lang:other?other.lang:'en',m:{},auto:{},shots:[],by:byName(),at:new Date().toISOString(),_new:true}};
+ let st=last?addDays(last.end,1):iso(s),en=last?addDays(last.end,31):iso(e);{const y=new Date(today);y.setDate(y.getDate()-1);const yi=iso(y);if(en>yi){en=yi;if(st>en)st=addDays(en,-29)}}
+ return {id:uid('r'),pf,brand,handle:last?last.handle:other?other.handle:'',start:st,end:en,lang:last?last.lang:other?other.lang:'en',m:{},auto:{},shots:[],by:byName(),at:new Date().toISOString(),_new:true}};
 const kit=()=>{if(!S.kit||typeof S.kit!=='object')S.kit={color:'#b3231f',logo:''};return S.kit};
 const shotSrc=s=>SHOTURL[s.id]||(s.id&&!/^local-/.test(s.id)?'https://drive.google.com/thumbnail?id='+encodeURIComponent(s.id)+'&sz=w1600':'');
 const prevOf=r=>igrs().filter(x=>x.id!==r.id&&(x.pf||'ig')===(r.pf||'ig')&&x.handle&&r.handle&&x.handle.toLowerCase()===r.handle.toLowerCase()&&x.end<r.start).sort((a,b)=>b.end.localeCompare(a.end))[0];
@@ -1306,11 +1307,15 @@ window.addEventListener('beforeunload',e=>{if(igDirty&&(view==='igreport'||view=
 /* ---------- Report bulanan gabungan ---------- */
 VIEWS.push('bulanan');
 let MB=null,mbDirty=false;
-function mbDefault(){const L=igrs().filter(r=>r.brand===brand).sort((a,b)=>b.end.localeCompare(a.end));let s,e;
- if(L.length){s=L[0].start;e=L[0].end}else{const d=new Date(today.getFullYear(),today.getMonth()-1,1);s=iso(d);e=iso(new Date(today.getFullYear(),today.getMonth(),0))}
+function mbDefault(){const L=igrs().filter(r=>r.brand===brand).sort((a,b)=>b.end.localeCompare(a.end));const off=today.getDate()>=25?0:-1;const d=new Date(today.getFullYear(),today.getMonth()+off,1);const s=iso(d),e=iso(new Date(d.getFullYear(),d.getMonth()+1,0));
  return {id:null,brand,name:'',title:'',start:s,end:e,lang:L.length?L[0].lang:(LANG==='en'?'en':'id'),secs:{cover:true,ig:true,tt:true,live:true,perf:true,content:true},ig:'auto',tt:'auto',acc:''}}
 const mbrs=()=>Array.isArray(S.mbr)?S.mbr:(S.mbr=[]);
 const MBMON={id:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+function mbHint(){const en=LANG==='en';const has0=!liveSum(MB.start,MB.end).t.n&&!pubIn(MB.start,MB.end).length;if(!has0)return '';
+ const cnt=new Map();const add=(d,w)=>{const k=String(d||'').slice(0,7);if(/^\d{4}-\d\d$/.test(k))cnt.set(k,(cnt.get(k)||0)+w)};
+ ((S.live||{})[brand]||[]).forEach(r=>add(r.date,1));(S.brands[brand]||[]).filter(p=>p.st==='pub'&&(!MB.acc||accKey(p.acc)===MB.acc)).forEach(p=>add(p.date,1));
+ const ks=[...cnt.keys()].sort();if(!ks.length)return '';const k=ks[ks.length-1];const [y,m]=k.split('-').map(Number);const nm=MBMON[en?'en':'id'][m-1]+' '+y;
+ return `<div class="mbhint"><span>${en?`There is no published content or live session in this period yet. The latest data is in <b>${nm}</b>.`:`Belum ada konten terbit atau sesi live di periode ini. Data terakhir ada di <b>${nm}</b>.`}</span><button type="button" class="btn sm" data-mbgo="${k}">${en?'Use '+nm:'Pakai '+nm}</button></div>`}
 function mbAutoName(m){if(!m)return '';const a=new Date(m.start+'T00:00'),b=new Date(m.end+'T00:00');if(isNaN(a)||isNaN(b))return '';const M=MBMON[LANG==='en'?'en':'id'];
  const mid=new Date((+a + +b)/2);const days=(b-a)/864e5;if(days>=20&&days<=35)return M[mid.getMonth()]+' '+mid.getFullYear();
  return a.getFullYear()===b.getFullYear()?(a.getMonth()===b.getMonth()?M[a.getMonth()]+' '+a.getFullYear():M[a.getMonth()]+' – '+M[b.getMonth()]+' '+b.getFullYear()):M[a.getMonth()]+' '+a.getFullYear()+' – '+M[b.getMonth()]+' '+b.getFullYear()}
@@ -1384,6 +1389,7 @@ function renderMB(){if(MB&&MB.brand&&MB.brand!==brand&&!mbDirty)MB=null;if(!MB)M
  const {t}=liveSum(MB.start,MB.end),P=pubIn(MB.start,MB.end);
  const sec=(k,l,extra)=>`<label class="mbs"><input type="checkbox" data-mbs="${k}"${MB.secs[k]?' checked':''}><span>${l}</span>${extra||''}</label>`;const secR=(k,l,extra)=>`<div class="mbs"><input type="checkbox" id="mbs-${k}" data-mbs="${k}"${MB.secs[k]?' checked':''}><label for="mbs-${k}">${l}</label>${extra||''}</div>`;
  $('mbSecs').innerHTML=sec('cover',en?'Summary page':'Halaman ringkasan')+secR('ig','Instagram',opt('ig'))+secR('tt','TikTok',opt('tt'))+sec('live','TikTok Live',`<small class="note">${en?`${t.n} sessions in this period`:`${t.n} sesi di periode ini`}</small>`)+sec('perf',en?'Content performance':'Performa konten',`<small class="note">${en?`${pubIn(MB.start,MB.end).filter(p=>p.perf&&+p.perf.views>0).length} posts with data`:`${pubIn(MB.start,MB.end).filter(p=>p.perf&&+p.perf.views>0).length} konten ada datanya`}</small>`)+sec('content',en?'Published content':'Konten terbit',`<small class="note">${en?`${P.length} posts in this period`:`${P.length} konten di periode ini`}</small>`);
+ {const hint=mbHint();if(hint)$('mbSecs').insertAdjacentHTML('afterbegin',hint)}
  const pages=mbPages();$('mbInfo').textContent=en?`${pages.length} pages`:`${pages.length} halaman`;$('mbPdf').disabled=!pages.length;
  $('mbPrev').innerHTML=pages.length?pages.map(h=>`<div class="igprev">${h}</div>`).join(''):`<p class="note">${en?'Nothing to show for this period. Save an Instagram or TikTok report, or add live sessions and published posts.':'Belum ada isi untuk periode ini. Simpan report Instagram atau TikTok, atau isi sesi live dan konten terbit dulu.'}</p>`;
  $('mbPrev').querySelectorAll('.igprev').forEach(fitPage)}
@@ -1399,7 +1405,7 @@ $('mbDel').onclick=()=>{if(!MB||!MB.id)return;const en=LANG==='en';if(!confirm(e
 let mbT=null;const renderMBSoon=()=>{clearTimeout(mbT);mbT=setTimeout(renderMB,250)};
 $('mbSecs').addEventListener('change',e=>{const c=e.target.closest('[data-mbs]'),rp=e.target.closest('[data-mbrep]');if(c||rp)mbSetDirty();if(c)MB.secs[c.dataset.mbs]=c.checked;
  if(rp){const pf=rp.dataset.mbrep;const ids=new Set(mbPicks(pf).map(r=>r.id));rp.checked?ids.add(rp.value):ids.delete(rp.value);MB[pf]=[...ids];if(rp.checked)MB.secs[pf]=true}renderMB()});
-$('mbSecs').addEventListener('click',e=>{const b=e.target.closest('[data-mbauto]');if(!b)return;mbSetDirty();MB[b.dataset.mbauto]='auto';renderMB()});
+$('mbSecs').addEventListener('click',e=>{const g=e.target.closest('[data-mbgo]');if(g){$('mbMonth').value=g.dataset.mbgo;$('mbMonth').dispatchEvent(new Event('change'));return}const b=e.target.closest('[data-mbauto]');if(!b)return;mbSetDirty();MB[b.dataset.mbauto]='auto';renderMB()});
 $('mbPdf').onclick=()=>{if(MB.start>MB.end){toast(LANG==='en'?'The start date is after the end date':'Tanggal mulai lebih besar dari tanggal akhir');return}const pages=mbPages();if(!pages.length)return;
  printPages(pages.join(''),`${MB.title||(MB.lang==='id'?'Report Bulanan':'Monthly Report')} ${mbName(MB)} - ${brand}`)};
 /* Laporan bulanan otomatis lewat email (edge function report-mail + pg_cron) */

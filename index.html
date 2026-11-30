@@ -288,6 +288,7 @@ body.member .guest{display:none!important}body:not(.member) .member{display:none
 .tpl pre{margin:0;font:13px/1.5 "Manrope",system-ui,sans-serif;white-space:pre-wrap;max-height:7.5em;overflow:hidden;color:var(--mute)}
 .igl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}#igEd:not([hidden]){display:grid;gap:18px}
 @media(max-width:900px){.igl{grid-template-columns:1fr}}
+.mbhint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:14px}
 .mbsaved{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.mbsaved>.note{grid-column:1/-1}
 .igri{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);width:100%}.igri.on{border-color:var(--blue);background:var(--blue2)}.igri small{color:var(--mute)}
 .wsw{position:relative}.wsdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--card);box-shadow:0 0 0 0 rgba(231,11,75,.5);animation:ppulse 2s ease-in-out infinite;pointer-events:none}
@@ -920,7 +921,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202611301110"></script>
+<script src="app.js?v=202611301125"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
