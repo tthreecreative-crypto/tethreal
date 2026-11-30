@@ -1,6 +1,6 @@
 // te.threal service worker: makes the site installable and opens the last loaded version when offline.
 // Pages and scripts are always fetched fresh first (network-first), so updates uploaded to GitHub show up right away.
-const CACHE = 'tethreal-v4';
+const CACHE = 'tethreal-v5';
 const SHELL = ['/', '/index.html', '/app.js', '/config.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -27,10 +27,11 @@ self.addEventListener('fetch', (e) => {
   // Halaman & script sendiri: ambil versi terbaru, tapi kalau internet lambat (>3 detik) pakai salinan tersimpan dulu
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const net = fetch(req).then((res) => { if (res && res.ok && res.type === 'basic') c.put(req, res.clone()); return res; });
+    // no-cache: selalu cek ke server (murah, 304 kalau belum berubah) supaya cache browser GitHub Pages (10 menit) tidak menahan versi lama
+    const net = fetch(req, { cache: 'no-cache' }).then((res) => { if (res && res.ok && res.type === 'basic') c.put(req, res.clone()); return res; });
     const hit = await c.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await c.match('/index.html') : undefined);
     if (!hit) return net.catch(() => Response.error());
-    const slow = new Promise((r) => setTimeout(() => r(hit), 3000));
+    const slow = new Promise((r) => setTimeout(() => r(hit), req.mode === 'navigate' || /\.(js|html)$/.test(url.pathname) ? 6000 : 3000));
     return Promise.race([net.catch(() => hit), slow]);
   })());
 });
