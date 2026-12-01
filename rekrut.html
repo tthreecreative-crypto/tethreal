@@ -5,7 +5,7 @@
 :root{--blue:#1d4ed8;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--bg:#f5f7fb;--red:#dc2626;--green:#16a34a}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 .wrap{max-width:980px;margin:0 auto;padding:22px 16px 60px}
-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header img{width:34px;height:34px;border-radius:9px}header small{color:var(--mut)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff}header b{font-size:16px}header small{color:var(--mut)}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}.note{color:var(--mut);font-size:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
@@ -26,7 +26,7 @@ label{display:grid;gap:5px;font-weight:600;font-size:14px}input{font:inherit;pad
 .card.multi{grid-column:1/-1}.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 10px 10px}.pg{display:grid;gap:6px}.pg img{width:100%;aspect-ratio:9/16;object-fit:contain;background:#eef1f6;border-radius:8px}.pg .btn{padding:6px 8px;font-size:12px}.locked{opacity:.45;pointer-events:none}.msg{padding:14px;border-radius:12px;background:#fff7ed;color:#9a3412}
 </style></head>
 <body><div class="wrap">
-<header><img src="icon-192.png" alt=""><div><b>te.threal</b><br><small>Poster recruiter</small></div></header>
+<header id="hd" style="visibility:hidden"><img id="hdLogo" src="icon-192.png" alt=""><div><b id="hdName">te.threal</b><br><small>Poster recruiter</small></div></header>
 <div id="app"><div class="panel"><p class="note" style="margin:0">Memuat…</p></div></div>
 </div>
 <script src="config.js"></script>
@@ -57,7 +57,8 @@ function splitPh(v){v=String(v||'');const k=v.search(/[A-Za-zÀ-ÿ]/);let num=k<
  return {ph,nm:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+'. '+n.toLowerCase().replace(/(^|[\s'-])\S/g,c=>c.toUpperCase()).slice(0,30)}}
 const phoneOk=p=>/^\+?[0-9][0-9 ().-]{6,22}$/.test(p)&&p.replace(/\D/g,'').length>=9;
 const emailOk=e=>/^[^\s@]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(e);
-function render(){const k=KIT;let sv={};try{sv=JSON.parse(localStorage.getItem('rk-'+token)||'{}')}catch(e){}
+function brandHead(){const k=KIT||{};const n=(k.brand_name||'').trim();if(k.brand_logo&&/^data:image\//.test(k.brand_logo))$('hdLogo').src=k.brand_logo;if(n){$('hdName').textContent=n;document.title='Poster recruiter · '+n}$('hd').style.visibility='visible'}
+function render(){const k=KIT;brandHead();let sv={};try{sv=JSON.parse(localStorage.getItem('rk-'+token)||'{}')}catch(e){}
  $('app').innerHTML=`<div class="panel"><h1>${esc(k.name||'Poster recruiter')}</h1><p class="note" style="margin:0">${k.items.length} poster. Isi nomor${k.need_name?' (dengan nama)':''} dan email kamu, lalu klik <b>Buat semua poster</b>. Hasilnya bisa langsung diunduh.</p>${k.note?`<p style="margin:10px 0 0;white-space:pre-line">${esc(k.note)}</p>`:''}</div>
  <div class="panel" id="codeBox"><h2>1. Kode akses</h2><p class="note" style="margin:0 0 10px">Masukkan kode dari admin. Satu kode hanya untuk satu nomor & email.</p><div class="row" style="margin-top:0"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="max-width:220px;text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,Menlo,monospace" value="${esc(sv.code||'')}"><button class="btn" id="chk">Cek kode</button><span id="cm" class="note"></span></div></div>
  <div class="panel locked" id="dataBox"><h2>2. Data kamu</h2><div class="grid2">
@@ -115,9 +116,9 @@ function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
 async function zipAll(){const b=$('zip');b.disabled=true;const t=b.textContent;const F=[];const used=new Set();
  try{const L=KIT.items.filter(x=>RES[x.id]&&RES[x.id].st==='done');let n=0;for(const it of L){const r=RES[it.id];for(let i=0;i<r.urls.length;i++){b.textContent=`Menyiapkan ${++n}…`;let name=fname(it,i,r.urls.length);while(used.has(name))name=name.replace(/\.png$/,' (2).png');used.add(name);F.push({name,data:new Uint8Array(await (await blobOf(r.urls[i])).arrayBuffer())})}}
   save(zip(F),`${(KIT.name||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()} - ${CUR.ph||''}.zip`)}catch(e){alert(em(e))}b.disabled=false;b.textContent=t}
-(async()=>{if(!token){$('app').innerHTML='<div class="panel msg">Link tidak lengkap. Minta link yang benar ke admin.</div>';return}
+(async()=>{if(!token){$('hd').style.visibility='visible';$('app').innerHTML='<div class="panel msg">Link tidak lengkap. Minta link yang benar ke admin.</div>';return}
  try{KIT=await call('kit');if(!KIT.items||!KIT.items.length){$('app').innerHTML='<div class="panel msg">Belum ada poster di link ini.</div>';return}render()}
- catch(e){$('app').innerHTML=`<div class="panel msg">${esc(em(e))}</div>`}})();
+ catch(e){$('hd').style.visibility='visible';$('app').innerHTML=`<div class="panel msg">${esc(em(e))}</div>`}})();
 })();
 </script>
 </body></html>
