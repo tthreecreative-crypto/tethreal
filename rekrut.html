@@ -68,7 +68,7 @@ function render(){const k=KIT;let sv={};try{sv=JSON.parse(localStorage.getItem('
  const upd=()=>{const P=splitPh($('ph').value),p=P.ph,e=$('em').value.trim().toLowerCase();const shown=p&&P.nm?(k.need_name?`${p} (${P.nm})`:`${p} ${P.nm}`):p;
  $('phP').innerHTML=p?(phoneOk(p)?(k.need_name&&P.err?`<span class="err">${esc(P.err)}</span>`:`<span class="ok">Di poster tertulis: <b>${esc(shown)}</b></span>`):`<span class="err">Nomor terlalu pendek</span>`):'';$('emP').innerHTML=e?(emailOk(e)?`<span class="ok">Di poster tertulis: <b>${esc(e)}</b></span>`:`<span class="err">Format email belum benar</span>`):''};
  $('ph').oninput=upd;$('em').oninput=upd;upd();$('go').onclick=run;$('chk').onclick=checkCode;$('code').onkeydown=e=>{if(e.key==='Enter')checkCode()};$('code').oninput=()=>{if(CODE){CODE=null;lock()}};if(sv.code)checkCode();$('zip').onclick=zipAll;
- $('cards').onclick=e=>{const d=e.target.closest('[data-dl]');if(d)dlOne(d.dataset.dl);const dp=e.target.closest('[data-dlp]');if(dp)dlPage(dp.dataset.dlp,+dp.dataset.i);const r=e.target.closest('[data-re]');if(r)genOne(KIT.items.find(x=>x.id===r.dataset.re)).then(after)}}
+ $('cards').onclick=e=>{const d=e.target.closest('[data-dl]');if(d)dlOne(d.dataset.dl,d);const dp=e.target.closest('[data-dlp]');if(dp)dlPage(dp.dataset.dlp,+dp.dataset.i);const r=e.target.closest('[data-re]');if(r)genOne(KIT.items.find(x=>x.id===r.dataset.re)).then(after)}}
 function lock(){const ok=!!CODE;$('dataBox').classList.toggle('locked',!ok);$('go').disabled=!ok||RUN;['ph','em'].forEach(id=>{$(id).readOnly=!!(CODE&&CODE.used)})}
 async function checkCode(){const raw=$('code').value.trim();const cm=$('cm');if(!raw){cm.innerHTML='<span class="err">Isi kode dulu.</span>';return}cm.textContent='Mengecek…';$('chk').disabled=true;
  try{const j=await call('check',{code:raw});CODE={raw,...j};try{const o=JSON.parse(localStorage.getItem('rk-'+token)||'{}');o.code=raw;localStorage.setItem('rk-'+token,JSON.stringify(o))}catch(e){}
@@ -76,7 +76,7 @@ async function checkCode(){const raw=$('code').value.trim();const cm=$('cm');if(
   else cm.innerHTML='<span class="ok">✓ Kode valid. Lanjut isi data di bawah.</span>'}
  catch(e){CODE=null;cm.innerHTML=`<span class="err">${esc(em(e))}</span>`}$('chk').disabled=false;lock()}
 function card(it){const r=RES[it.id]||{};const img=r.urls&&r.urls[0];
- if(r.st==='done'&&r.urls.length>1)return `<div class="card multi" id="c-${esc(it.id)}"><div class="b"><b title="${esc(it.title)}">${esc(it.title||'Poster')}</b><span class="st done">Selesai · ${r.urls.length} poster</span><button class="btn" data-dl="${esc(it.id)}">Unduh semua (${r.urls.length})</button></div><div class="pages">${r.urls.map((u,i)=>`<div class="pg"><img src="${esc(u)}" alt="" loading="lazy"><button class="btn ghost" data-dlp="${esc(it.id)}" data-i="${i}">Unduh #${i+1}</button></div>`).join('')}</div></div>`;
+ if(r.st==='done'&&r.urls.length>1)return `<div class="card multi" id="c-${esc(it.id)}"><div class="b"><b title="${esc(it.title)}">${esc(it.title||'Poster')}</b><span class="st done">Selesai · ${r.urls.length} poster</span><button class="btn" data-dl="${esc(it.id)}">Unduh semua (${r.urls.length}) · ZIP</button></div><div class="pages">${r.urls.map((u,i)=>`<div class="pg"><img src="${esc(u)}" alt="" loading="lazy"><button class="btn ghost" data-dlp="${esc(it.id)}" data-i="${i}">Unduh #${i+1}</button></div>`).join('')}</div></div>`;
  return `<div class="card" id="c-${esc(it.id)}"><div class="im"${!img&&it.thumb?` style="background-image:url('${esc(it.thumb)}')"`:''}>${img?`<img src="${esc(img)}" alt="">`:''}${r.st==='run'?'<div class="spin">Membuat…</div>':''}</div>
  <div class="b"><b title="${esc(it.title)}">${esc(it.title||'Poster')}</b><span class="st ${r.st==='done'?'done':r.st==='fail'?'fail':''}">${r.st==='done'?(r.urls.length>1?`Selesai · ${r.urls.length} halaman`:'Selesai'):r.st==='fail'?esc(r.msg||'Gagal'):r.st==='run'?'Sedang dibuat… (bisa sampai 1–2 menit untuk banyak halaman)':r.st==='wait'?'Menunggu giliran…':'Belum dibuat'}</span>
  ${r.st==='done'?`<button class="btn" data-dl="${esc(it.id)}">Unduh PNG</button>`:r.st==='fail'?`<button class="btn ghost" data-re="${esc(it.id)}">Coba lagi</button>`:''}</div></div>`}
@@ -98,8 +98,13 @@ function after(){RUN=false;$('go').disabled=!CODE;if(CODE&&!CODE.used&&KIT.items
 const fname=(it,i,n)=>`${(KIT.name||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()} - ${(it.title||'Poster').replace(/[\\/:*?"<>|]+/g,' ').trim()}${n>1?' - '+String(i+1).padStart(2,'0'):''}.png`;
 async function blobOf(u){const r=await call('fetch',{url:u},true);if(!r.ok)throw {error:r.status===410?'expired':'http'};return r.blob()}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-async function dlPage(id,i){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls[i])return;try{save(await blobOf(r.urls[i]),fname(it,i,r.urls.length))}catch(e){alert(em(e))}}
-async function dlOne(id){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls)return;try{for(let i=0;i<r.urls.length;i++)save(await blobOf(r.urls[i]),fname(it,i,r.urls.length))}catch(e){alert(em(e))}}
+async function dlPage(id,i){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls[i])return;try{save(await blobOf(r.urls[i]),fname(it,i,r.urls.length))}catch(e){window.open(r.urls[i],'_blank')}}
+async function dlOne(id,btn){const it=KIT.items.find(x=>x.id===id),r=RES[id];if(!r||!r.urls)return;
+ if(r.urls.length===1)return dlPage(id,0);
+ /* banyak halaman: satukan jadi satu ZIP supaya tidak diblokir browser (banyak unduhan sekaligus) */
+ const b=btn||document.querySelector(`[data-dl="${id}"]`);const t=b?b.textContent:'';
+ try{const F=[];for(let i=0;i<r.urls.length;i++){if(b)b.textContent=`Menyiapkan ${i+1}/${r.urls.length}…`;F.push({name:fname(it,i,r.urls.length),data:new Uint8Array(await (await blobOf(r.urls[i])).arrayBuffer())})}save(zip(F),fname(it,0,1).replace(/\.png$/,'.zip'))}
+ catch(e){alert(em(e)+' Poster akan dibuka di tab baru, simpan dari sana.');window.open(r.urls[0],'_blank')}if(b)b.textContent=t}
 /* ZIP sederhana (tanpa kompresi; PNG sudah terkompresi) */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
