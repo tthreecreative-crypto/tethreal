@@ -331,6 +331,25 @@ body.inapp #landing{display:none}
 @keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 #landing #harga{background:linear-gradient(120deg,rgba(46,75,255,.35),transparent 40%,rgba(255,61,85,.18) 70%,rgba(46,75,255,.3)),var(--Lnk);background-size:260% 260%,auto;animation:flow 22s ease infinite}
 @media(prefers-reduced-motion:reduce){#landing .aurora i,#landing .lhero h1,#landing .lcta,#landing .pcard.pro,#landing .pcard.pro::after,#landing #harga{animation:none}}
+/* Harga: ukuran stabil + animasi ganti periode */
+#landing .pprice{display:grid;grid-template-columns:auto;justify-items:start;gap:4px;position:relative;min-height:112px;align-content:end}
+#landing .pprice b{font-variant-numeric:tabular-nums;font-size:clamp(36px,4.2vw,54px);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+#landing .pprice.long b{font-size:clamp(32px,3.4vw,44px)}#landing .pprice.xlong b{font-size:clamp(28px,2.9vw,38px)}
+#landing .pprice span{white-space:nowrap;font-weight:600}
+#landing .porig{display:block;width:auto;height:20px;opacity:0;text-decoration:none;color:rgba(199,207,255,.55);background:linear-gradient(var(--Lred),var(--Lred)) 0 58%/0% 2px no-repeat;transition:opacity .3s ease,background-size .55s cubic-bezier(.6,0,.2,1) .25s}
+#landing .pprice.yr .porig{opacity:1;background-size:100% 2px}
+#landing .psub{min-height:28px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#landing .pprice::after{content:'';position:absolute;inset:-6px -14px;border-radius:14px;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);background-size:250% 100%;background-position:120% 0;opacity:0}
+@keyframes psweep{0%{opacity:1;background-position:120% 0}85%{opacity:1}100%{opacity:0;background-position:-120% 0}}
+@keyframes pricein{0%{filter:blur(10px);opacity:0;transform:translateY(14px) scale(.94)}60%{filter:blur(0);opacity:1}100%{transform:none}}
+@keyframes subin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes cardglow{0%{box-shadow:0 0 0 0 rgba(46,75,255,0)}35%{box-shadow:0 0 0 1px rgba(199,207,255,.5),0 30px 80px -20px rgba(46,75,255,.75)}100%{box-shadow:0 0 0 0 rgba(46,75,255,0)}}
+#landing .pcard.swap{animation:cardglow 1.1s ease var(--sd,0ms) both}
+#landing .pcard.swap .pprice b{animation:pricein .75s cubic-bezier(.2,.8,.2,1) var(--sd,0ms) both}
+#landing .pcard.swap .pprice::after{animation:psweep .9s ease calc(var(--sd,0ms) + .35s) both}
+#landing .pcard.swap .psub{animation:subin .5s ease calc(var(--sd,0ms) + .45s) both}
+#landing .pcard.pro.swap{animation:flow 16s ease infinite,cardglow 1.1s ease var(--sd,0ms)}
+@media(prefers-reduced-motion:reduce){#landing .pcard.swap,#landing .pcard.swap *{animation:none!important}#landing .porig{transition:none}}
 .boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg2);transition:opacity .35s ease,visibility .35s}body.ready .boot{opacity:0;visibility:hidden;pointer-events:none}
 .bootin{display:grid;justify-items:center;gap:14px;color:var(--mute);font:600 14px "Manrope",system-ui,sans-serif}
 .bootring{position:relative;width:76px;height:76px;display:grid;place-items:center}.bootring::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid color-mix(in srgb,var(--blue) 18%,transparent);border-top-color:var(--blue);border-right-color:var(--red);animation:bootspin .9s linear infinite}
@@ -1055,7 +1074,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612081745"></script>
+<script src="app.js?v=202612081800"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
