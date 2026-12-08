@@ -2928,6 +2928,7 @@ window.addEventListener('beforeunload',e=>{if((rcDirty&&view==='adreceipt')||(ax
 
 /* ---------- Harga & langganan ---------- */
 const PLAN_L={free:'Free',standard:'Standard',pro:'Pro'};var PLAN_PICK=null;
+(function(){const nv=document.querySelector('#landing .lnav');if(nv){const f=()=>nv.classList.toggle('solid',scrollY>24);addEventListener('scroll',f,{passive:true});f()}})();
 (function(){const els=[...document.querySelectorAll('#landing .rv')];if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(e=>e.classList.add('on'));return}
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});els.forEach(e=>io.observe(e))})();
 $('harga').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const k=b.dataset.plan,en=LANG==='en';
