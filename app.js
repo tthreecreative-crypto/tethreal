@@ -3755,7 +3755,7 @@ $('payDlg').addEventListener('click',async e=>{const d=$('payDlgB');
   const {data,error}=await sb.rpc('payment_create',{p_plan:PAY.plan,p_cycle:PAY.cyc,p_method:PAY.method||'qris',p_coupon:PAY.coupon||null});PAY.busy=false;
   if(error){b.disabled=false;const m=String(error.message||'');const k=(m.match(/coupon_(\w+)/)||[])[1];toast(k&&COUP_ERR[k]?pT(...COUP_ERR[k]):pT('Gagal membuat tagihan. Coba lagi.','Could not create the payment. Try again.'));return}
   PAY.p=data;payLoadMine();if(data.status==='approved'){try{const {data:pr}=await sb.from('profiles').select('*').eq('id',me.id).single();if(pr)Object.assign(profile,pr)}catch(x){}if(typeof loadPlan==='function')loadPlan();renderSub();payShow('active')}else payShow('pay')}});
-$('payDlg').addEventListener('submit',async e=>{e.preventDefault();
+$('payDlg').addEventListener('submit',async e=>{if(e.target.id!=='payCpF'&&e.target.id!=='payUpF')return;e.preventDefault();
  if(e.target.id==='payCpF'){PAY.coupon=$('payCp').value.trim().toUpperCase();PAY.q=await payQuote();payShow('quote');return}
  if(e.target.id==='payUpF'){const f=$('payFile').files[0];const msg=$('payUpMsg');if(!f)return;if(f.size>5*1024*1024){msg.textContent=pT('File terlalu besar (maks. 5 MB).','File is too large (max 5 MB).');return}
   const btn=$('payUpBtn');btn.disabled=true;msg.textContent=pT('Mengunggah…','Uploading…');
