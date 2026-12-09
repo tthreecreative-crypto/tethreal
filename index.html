@@ -1034,6 +1034,26 @@ body.incall{overflow:hidden}
 .cinb .cbtn.ghost{background:rgba(255,255,255,.14)}
 @media (prefers-reduced-motion:reduce){.callov,.cin .cav>i,.ctile.wait .cph>*{animation:none!important}}
 
+.callbar{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px 8px 14px;border-radius:14px;background:color-mix(in srgb,#1fbf6a 12%,var(--card,var(--bg)));border:1px solid color-mix(in srgb,#1fbf6a 30%,transparent);font-size:13.5px;font-weight:600}
+.callbar span:nth-child(2){flex:1;min-width:0}
+.callbar .cbdot{width:9px;height:9px;border-radius:50%;background:#1fbf6a;box-shadow:0 0 0 0 rgba(31,191,106,.6);animation:cbp 1.6s infinite}
+@keyframes cbp{70%{box-shadow:0 0 0 8px rgba(31,191,106,0)}100%{box-shadow:0 0 0 0 rgba(31,191,106,0)}}
+.callbar .btn{background:#1fbf6a;border-color:#1fbf6a;color:#fff}
+.cm.clog .cb{padding:10px 12px}
+.clg{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:4px 10px;white-space:normal;min-width:200px}
+.clgi{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.2)}
+.cm:not(.me) .clgi{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.clg.bad .clgi{background:color-mix(in srgb,#FF3D55 16%,transparent);color:#FF3D55}
+.cm.me .clg.bad .clgi{background:rgba(255,255,255,.92);color:#FF3D55}
+.clgt{display:grid;min-width:0}.clgt b{font-size:14px;line-height:1.3}.clgt small{font-size:12px;opacity:.75}
+.clgb{border:0;background:none;color:inherit;font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 2px;flex:none;opacity:.9}
+.cm.clog .ctm{display:block;float:none;text-align:right;margin:4px 0 0}
+@media (max-width:520px){.clg{grid-template-columns:36px minmax(0,1fr);min-width:190px}.clgb{grid-column:1/-1;justify-self:end;padding:2px}}
+@media (prefers-reduced-motion:reduce){.callbar .cbdot{animation:none}}
+
+
+
+
 /*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#f4f6fb;--card:#ffffff;--ink:#111a33;--mute:#5e6782;--line:#e6eaf3;--blue2:#e9efff;--tagbg:#e9efff;--tag:#1445ce}:root[data-theme=dark]{--bg:#0d1224;--bg2:#0a0f1e;--card:#141b33;--ink:#eef1fa;--mute:#9aa4c2;--line:#232c4a;--blue2:#1b2752;--tagbg:#1b2752;--tag:#a9c0ff}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#c9d8ff}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#c9d8ff}.bpi.un{background:#f3f6ff}:root[data-theme=dark] .bpi.un{background:#17213f}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#f8faff}:root[data-theme=dark] .mbmail{background:#141c33}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#c9d8ff}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#c9d8ff}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#c9d8ff}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#c9d8ff}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#1a5bc4}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#c9d8ff}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#c9d8ff}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#c9d8ff}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#c9d8ff}:root{--bg:#F5F6FB;--bg2:#F1F2F8;--card:#FFFFFF;--ink:#090E2C;--mute:#5B6386;--line:#E7E9F3;--blue2:#EEF1FF;--tagbg:#EEF1FF;--tag:#2E4BFF}:root[data-theme=dark]{--bg:#090E2C;--bg2:rgba(255,255,255,.05);--card:#111845;--ink:#FFFFFF;--mute:#AEB5DA;--line:rgba(255,255,255,.1);--blue2:rgba(46,75,255,.24);--tagbg:rgba(46,75,255,.24);--tag:#C7CFFF}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(9,14,44,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #DCDFEC}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(6,10,34,.72)}.side .ngrp.nact>.ngh.nmain{color:#2E4BFF;box-shadow:inset 0 0 0 1px rgba(46,75,255,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(122,141,255,.35)}.side .ngb button.on{color:#2E4BFF}:root[data-theme=dark] .side .ngb button.on{color:#fff}}/*/ld-fallback*/
 </style>
 <script src="config.js"></script>
@@ -1199,7 +1219,7 @@ body.incall{overflow:hidden}
       <div class="arf"><button class="btn sm" type="submit" id="grpCreate">Buat grup</button><button class="btn ghost sm" type="button" id="grpCancel">Batal</button></div></form>
      <div class="chthreads" id="chThreads" data-nt></div></div>
     <div class="chmain"><div class="chhead"><button class="chback" id="chBack" type="button" aria-label="Kembali ke daftar chat">‹</button><span id="chAv" data-nt></span><div class="chtt"><b id="chTitle" data-nt></b><small class="note" id="chatWs" data-nt></small></div><button type="button" class="chren chcall" id="chCall" aria-label="Telepon" title="Telepon" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button type="button" class="chren" id="chVid" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" class="chren" id="chInfo" aria-label="Info grup" title="Info grup" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button type="button" class="chren" id="chRename" aria-label="Ganti nama chat" title="Ganti nama chat" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
-     <div class="chatlist" id="chatList" role="log" aria-live="polite" data-nt></div>
+     <div class="callbar" id="callBar" hidden data-nt></div><div class="chatlist" id="chatList" role="log" aria-live="polite" data-nt></div>
      <div class="ginfo" id="grpInfo" hidden role="dialog" aria-modal="false" aria-labelledby="giTitle"><div class="ginh"><button class="chback" type="button" id="giBack" aria-label="Tutup info grup">‹</button><b id="giTitle">Info grup</b></div>
       <div class="gibody"><div class="giname"><span id="giAv" data-nt></span><div style="min-width:0;flex:1"><b id="giName" data-nt></b><small class="note" id="giCount" data-nt></small></div><button class="btn ghost sm" type="button" id="giRename">Ganti nama</button></div>
        <h4>Anggota</h4><div id="giList" data-nt></div>
@@ -1467,7 +1487,7 @@ body.incall{overflow:hidden}
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612101200"></script>
+<script src="app.js?v=202612101310"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>

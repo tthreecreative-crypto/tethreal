@@ -2268,12 +2268,12 @@ function grpAv(name,size){const sz=size||36,nm=String(name||'?').trim();const in
  return `<span class="chtag gav" aria-hidden="true" style="width:${sz}px;height:${sz}px;background:${AVC[h%AVC.length]};font-size:${Math.round(sz*.36)}px">${esc(ini)}</span>`}
 // --- tampilan
 function renderThreads(){const el=$('chThreads');if(!el)return;const en=LANG==='en';const tu=CUR.t==='team'&&viewingChat()?0:chatUnread();const last=CH.list[CH.list.length-1];
- const lastTxt=m=>m?((m.user_id===(me&&me.id)||m.sender===(me&&me.id)?(en?'You: ':'Kamu: '):'')+m.body):'';
+ const lastTxt=m=>m?((m.user_id===(me&&me.id)||m.sender===(me&&me.id)?(en?'You: ':'Kamu: '):'')+(typeof callPreview==='function'?callPreview(m.body,m.user_id===(me&&me.id)||m.sender===(me&&me.id)):m.body)):'';
  let h=`<button type="button" class="cht${CUR.t==='team'?' on':''}" data-conv="team"><span class="chtag" aria-hidden="true">#</span><span class="ctx"><b>${esc(teamName())}</b><small>${esc(last?lastTxt(last):(WS?WS.name:''))}</small></span>${tu?`<span class="nbadge">${tu}</span>`:''}</button>`;
  const items=DM.threads.map(t=>({k:'dm',at:String(t.last_at||''),t})).concat(GR.list.map(g=>({k:'grp',at:String(g.last_at||''),t:g}))).sort((a,b)=>b.at.localeCompare(a.at));
  h+=items.map(({k,t})=>{if(k==='grp'){const on=CUR.t==='grp'&&CUR.id===t.id;const u=on&&viewingChat()?0:+t.unread;const who=t.last_sender?(t.last_sender===me.id?(en?'You: ':'Kamu: '):(t.last_name?t.last_name+': ':'')):'';
-   return `<button type="button" class="cht${on?' on':''}" data-conv="g:${esc(t.id)}">${grpAv(t.name,36)}<span class="ctx"><b>${esc(t.name)}</b><small>${esc(t.last_body?who+t.last_body:(en?t.members+' members':t.members+' anggota'))}</small></span>${u?`<span class="nbadge">${u}</span>`:''}</button>`}
-  const u=CUR.t==='dm'&&CUR.id===t.id&&viewingChat()?0:+t.unread;return `<button type="button" class="cht${CUR.t==='dm'&&CUR.id===t.id?' on':''}" data-conv="${esc(t.id)}">${avHTML(t.name,t.avatar_url,36)}<span class="ctx"><b>${esc(t.name)}</b><small>${esc(t.last_body?((t.last_sender===me.id?(en?'You: ':'Kamu: '):'')+t.last_body):(en?'No messages yet':'Belum ada pesan'))}</small></span>${u?`<span class="nbadge">${u}</span>`:''}</button>`}).join('');
+   return `<button type="button" class="cht${on?' on':''}" data-conv="g:${esc(t.id)}">${grpAv(t.name,36)}<span class="ctx"><b>${esc(t.name)}</b><small>${esc(t.last_body?who+callPreview(t.last_body,t.last_sender===(me&&me.id)):(en?t.members+' members':t.members+' anggota'))}</small></span>${u?`<span class="nbadge">${u}</span>`:''}</button>`}
+  const u=CUR.t==='dm'&&CUR.id===t.id&&viewingChat()?0:+t.unread;return `<button type="button" class="cht${CUR.t==='dm'&&CUR.id===t.id?' on':''}" data-conv="${esc(t.id)}">${avHTML(t.name,t.avatar_url,36)}<span class="ctx"><b>${esc(t.name)}</b><small>${esc(t.last_body?((t.last_sender===me.id&&!callLog(t.last_body)?(en?'You: ':'Kamu: '):'')+callPreview(t.last_body,t.last_sender===me.id)):(en?'No messages yet':'Belum ada pesan'))}</small></span>${u?`<span class="nbadge">${u}</span>`:''}</button>`}).join('');
  if(DM.loaded&&GR.loaded&&!items.length)h+=`<p class="note" style="padding:12px 14px;margin:0">${en?'No private chats or groups yet. Tap “+ Group” or “+ Private” and add people by email.':'Belum ada chat pribadi atau grup. Klik “+ Grup” atau “+ Pribadi” lalu tambahkan orang lewat email.'}</p>`;
  el.innerHTML=h}
 function renderChat(scroll){const el=$('chatList');if(!el)return;if($('chatRpl')&&typeof rplUI==='function')rplUI();const en=LANG==='en';{const lockT=CUR.t==='team'&&myRank()<1;$('chatIn').disabled=lockT;$('chatSend').disabled=lockT;$('chatIn').placeholder=lockT?(en?'Team chat in this workspace needs the Standard plan.':'Chat tim di workspace ini perlu paket Standard.'):(en?'Write a message… (type @ to tag)':'Tulis pesan… (ketik @ untuk tag)')}const myId=me&&me.id;let list,loading,head,sub,emptyTxt;
@@ -2294,8 +2294,8 @@ function renderChat(scroll){const el=$('chatList');if(!el)return;if($('chatRpl')
   if(m.sys){h+=`<div class="csys">${esc(m.body)}</div>`;prev=null;return}
   const mine=m.uid===myId,cont=prev&&prev.uid===m.uid&&(d-new Date(prev.at))<5*60e3;const c=cardOf(m.uid)||{};const ment=!mine&&(m.all||(m.ments||[]).includes(myId));
   const tm=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
-  const big=!m.rp&&emoOnly(m.body);h+=`<div class="cm${mine?' me':''}${cont?' cont':''}${ment?' ment':''}${big?' cbig':''}" data-mid="${m.id}">${avHTML(m.name,c.avatar_url,30)}<div class="cw"><span class="cn">${esc(m.name||(en?'Member':'Anggota'))}</span><div class="cb" tabindex="0" aria-haspopup="menu">${m.rp&&typeof m.rp==='object'?`<button type="button" class="crq" data-jump="${+m.rp.id||0}"><b>${esc(m.rp.uid&&m.rp.uid===myId?(en?'You':'Kamu'):String(m.rp.name||'').slice(0,60))}</b><span>${esc(String(m.rp.body||'').slice(0,160))}</span></button>`:''}${hlBody(m.body,hl)}<span class="ctm" aria-label="${tm}">${tm}</span></div><span class="crpi" aria-hidden="true">↩</span>${t&&lastMine&&m.id===lastMine.id?`<span class="crd">${+t.other_read>=m.id?(en?'Read':'Dibaca'):(en?'Sent':'Terkirim')}</span>`:''}${CUR.t!=='dm'&&gOthers.length&&lastMine&&m.id===lastMine.id?`<button type="button" class="crd crdb" data-rcpt="${m.id}" aria-haspopup="dialog">${gRcpt(m.id)}</button>`:''}</div></div>`;prev=m});
- el.innerHTML=h;if(scroll){el.scrollTop=el.scrollHeight;$('chNew').hidden=true}}
+  const clog=callLog(m.body);const big=!clog&&!m.rp&&emoOnly(m.body);h+=`<div class="cm${mine?' me':''}${cont?' cont':''}${ment?' ment':''}${big?' cbig':''}${clog?' clog':''}" data-mid="${m.id}">${avHTML(m.name,c.avatar_url,30)}<div class="cw"><span class="cn">${esc(m.name||(en?'Member':'Anggota'))}</span><div class="cb" tabindex="0" aria-haspopup="menu">${m.rp&&typeof m.rp==='object'?`<button type="button" class="crq" data-jump="${+m.rp.id||0}"><b>${esc(m.rp.uid&&m.rp.uid===myId?(en?'You':'Kamu'):String(m.rp.name||'').slice(0,60))}</b><span>${esc(String(m.rp.body||'').slice(0,160))}</span></button>`:''}${clog?callLogHTML(clog,mine):hlBody(m.body,hl)}<span class="ctm" aria-label="${tm}">${tm}</span></div><span class="crpi" aria-hidden="true">↩</span>${t&&lastMine&&m.id===lastMine.id?`<span class="crd">${+t.other_read>=m.id?(en?'Read':'Dibaca'):(en?'Sent':'Terkirim')}</span>`:''}${CUR.t!=='dm'&&gOthers.length&&lastMine&&m.id===lastMine.id?`<button type="button" class="crd crdb" data-rcpt="${m.id}" aria-haspopup="dialog">${gRcpt(m.id)}</button>`:''}</div></div>`;prev=m});
+ el.innerHTML=h;if(scroll){el.scrollTop=el.scrollHeight;$('chNew').hidden=true}if(typeof callBarCheck==='function')setTimeout(()=>callBarCheck(),0)}
 // --- sebut anggota (@)
 function mentionPool(){const en=LANG==='en';if(CUR.t==='grp'){const L=(GR.mem[CUR.id]||[]).filter(x=>x.user_id!==(me&&me.id)&&x.name).map(x=>({id:x.user_id,name:x.name,av:x.avatar_url})).sort((a,b)=>a.name.localeCompare(b.name));return [{id:'all',name:en?'everyone':'semua',all:true}].concat(L)}
  if(CUR.t==='dm'){const t=DM.threads.find(x=>x.id===CUR.id);const c=cardOf(CUR.other)||{name:t&&t.name};return c&&c.name?[{id:CUR.other,name:c.name,av:c.avatar_url}]:[]}
@@ -3564,7 +3564,7 @@ async function callAccept(video){if(!CALL||CALL.state!=='incoming')return;callTo
  const {error}=await sb.rpc('call_answer',{p_id:CALL.id});if(error){local.getTracks().forEach(t=>t.stop());callClose(cT('Panggilan sudah berakhir','The call has ended'));return}
  clearTimeout(CALL.noAns);clearInterval(CALL.poll);CALL.local=local;CALL.cam=!!local.getVideoTracks().length;CALL.state='connecting';
  try{await CALL.chan.track({at:Date.now()})}catch(e){}callUI();callPresence()}
-function callDecline(){if(!CALL)return;callSend({t:'decline'});if(CALL.row.conv_type==='dm')sb.rpc('call_end',{p_id:CALL.id,p_missed:false}).then(()=>{},()=>{});callClose()}
+function callDecline(){if(!CALL)return;callSend({t:'decline'});if(CALL.row.conv_type==='dm')sb.rpc('call_end',{p_id:CALL.id,p_missed:false,p_reason:'declined'}).then(()=>{},()=>{});callClose()}
 /* ---- koneksi antar-peserta (mesh) ---- */
 function callPresence(){if(!CALL||!CALL.chan)return;const st=CALL.chan.presenceState();const ids=Object.keys(st).filter(k=>k!==callMe());
  if(CALL.state==='incoming'){if(st[callMe()]){callClose(cT('Dijawab di perangkat lain','Answered on another device'))}return}
@@ -3652,5 +3652,31 @@ $('callOv').addEventListener('click',e=>{const b=e.target.closest('[data-call]')
  if(a==='decline')callDecline();else if(a==='acceptA')callAccept(false);else if(a==='acceptV')callAccept(true);else if(a==='mic')callMic();else if(a==='cam')callCam();else if(a==='flip')callFlip();else if(a==='share')callShare();else if(a==='end')callHangup(false)});
 $('chCall').onclick=()=>callStart(false);$('chVid').onclick=()=>callStart(true);
 addEventListener('beforeunload',()=>{if(CALL)try{if(CALL.state==='ringing'&&CALL.mine)callSend({t:'cancel'})}catch(e){}});
+
+
+/* Catatan panggilan di chat: "[call]{...}" dikirim server saat panggilan berakhir */
+function callLog(b){if(typeof b!=='string'||!b.startsWith('[call]'))return null;try{const j=JSON.parse(b.slice(6));return j&&j.r?j:null}catch(e){return null}}
+function callDurTxt(d){const en=LANG==='en';d=Math.max(0,+d||0);if(d<60)return d+(en?' sec':' dtk');const h=Math.floor(d/3600),m=Math.floor(d/60)%60,s=d%60;
+ return h?h+(en?' hr ':' jam ')+m+(en?' min':' mnt'):m+(en?' min':' mnt')+(s?' '+s+(en?' sec':' dtk'):'')}
+function callLogText(j,mine){const en=LANG==='en',kind=j.g?(en?'Group call':'Panggilan grup'):j.v?(en?'Video call':'Video call'):(en?'Voice call':'Panggilan suara');
+ if(j.r==='done')return {t:kind,s:callDurTxt(j.d),bad:false};
+ if(j.g)return {t:en?'Missed group call':'Panggilan grup tak terjawab',s:'',bad:true};
+ if(j.r==='declined')return mine?{t:en?'Call declined':'Panggilan ditolak',s:kind,bad:true}:{t:en?'You declined the call':'Kamu menolak panggilan',s:kind,bad:false};
+ if(mine)return {t:j.r==='missed'?(en?'No answer':'Tidak dijawab'):(en?'Cancelled':'Dibatalkan'),s:kind,bad:false};
+ return {t:en?'Missed call':'Panggilan tak terjawab',s:kind,bad:true}}
+function callPreview(b,mine){const j=callLog(b);if(!j)return b;const x=callLogText(j,mine);return (x.bad?'📵 ':j.v?'📹 ':'📞 ')+x.t+(j.r==='done'?' · '+x.s:'')}
+function callLogHTML(j,mine){const x=callLogText(j,mine);const en=LANG==='en';const ic=j.v?'<path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/>':'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>';
+ return `<span class="clg${x.bad?' bad':''}"><span class="clgi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}${x.bad?'<path d="M3 3l18 18"/>':''}</svg></span><span class="clgt"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</span><button type="button" class="clgb" data-recall="${j.v?1:0}">${en?'Call back':'Telepon lagi'}</button></span>`}
+$('chatList').addEventListener('click',e=>{const b=e.target.closest('[data-recall]');if(!b)return;e.stopPropagation();if(typeof callStart==='function')callStart(b.dataset.recall==='1')},true);
+/* Panggilan grup yang sedang berlangsung: bar "Gabung" di atas chat */
+let CBAR={k:'',t:0,row:null};
+async function callBarCheck(force){const bar=$('callBar');if(!bar)return;if(!(CUR.t==='grp'||CUR.t==='dm')||!viewingChat()){bar.hidden=true;return}
+ const k=CUR.t+':'+CUR.id;if(!force&&CBAR.k===k&&Date.now()-CBAR.t<12000){callBarDraw();return}CBAR.k=k;CBAR.t=Date.now();
+ try{const {data}=await sb.from('calls').select('*').eq('conv_type',CUR.t).eq('conv_id',CUR.id).neq('status','ended').gte('created_at',new Date(Date.now()-3*36e5).toISOString()).order('created_at',{ascending:false}).limit(1);
+  CBAR.row=(data&&data[0])||null;if(CBAR.row&&CBAR.row.status==='ringing'&&Date.now()-Date.parse(CBAR.row.created_at)>50000)CBAR.row=null}catch(e){CBAR.row=null}callBarDraw()}
+function callBarDraw(){const bar=$('callBar');if(!bar)return;const r=CBAR.row;const en=LANG==='en';if(!r||CBAR.k!==CUR.t+':'+CUR.id||CALL&&CALL.id===r.id){bar.hidden=true;return}
+ const t0=r.answered_at?Date.parse(r.answered_at):0;bar.hidden=false;bar.innerHTML=`<span class="cbdot"></span><span>${r.video?(en?'Video call in progress':'Video call sedang berlangsung'):(en?'Call in progress':'Panggilan sedang berlangsung')}${t0?' · '+callDur(Date.now()-t0):''}</span><button type="button" class="btn sm" data-cbjoin="${esc(r.id)}">${en?'Join':'Gabung'}</button>`}
+$('callBar').addEventListener('click',e=>{const b=e.target.closest('[data-cbjoin]');if(!b)return;callOpenById(b.dataset.cbjoin)});
+setInterval(()=>{if(typeof view!=='undefined'&&view==='chat'&&!document.hidden)callBarCheck()},4000);
 
 })();
