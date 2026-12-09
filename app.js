@@ -2085,15 +2085,17 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 const FN_PUSH=(CFG.SUPABASE_URL||'').replace(/\/$/,'')+'/functions/v1/push';
 let NT={list:[],chan:null,uid:null};
 /* Notifikasi ikut workspace yang sedang dibuka. Chat pribadi, grup, dan langganan (tanpa workspace) selalu tampil. */
-const ntMine=n=>!n.workspace_id||!!(WS&&n.workspace_id===WS.id);
+/* Pesan chat biasa tidak masuk notifikasi (sudah ada angka di menu Chat); hanya tag (@) yang masuk. */
+function ntQuiet(k){return k==='chat'||k==='group'||k==='dm'}
+const ntMine=n=>!ntQuiet(n.kind)&&(!n.workspace_id||!!(WS&&n.workspace_id===WS.id));
 const ntUnread=()=>NT.list.filter(n=>!n.read_at&&ntMine(n)).length;
 const ntTitle=t=>LANG==='en'?String(t||'').replace(/(\d+) pesan baru/,(m,n)=>n+' new message'+(+n>1?'s':'')).replace(/pesan baru/,'new message'):String(t||'');
 const ntAgo=t=>{const s=(Date.now()-new Date(t))/1000,en=LANG==='en';if(s<60)return en?'just now':'baru saja';if(s<3600)return Math.floor(s/60)+(en?'m ago':' mnt lalu');if(s<86400)return Math.floor(s/3600)+(en?'h ago':' jam lalu');if(s<7*86400)return Math.floor(s/86400)+(en?'d ago':' hari lalu');return new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
-function wsUnread(){const m={};NT.list.forEach(n=>{if(!n.read_at&&n.workspace_id&&WS&&n.workspace_id!==WS.id&&WSL.some(w=>w.id===n.workspace_id))m[n.workspace_id]=(m[n.workspace_id]||0)+1});return m}
+function wsUnread(){const m={};NT.list.forEach(n=>{if(!n.read_at&&!ntQuiet(n.kind)&&n.workspace_id&&WS&&n.workspace_id!==WS.id&&WSL.some(w=>w.id===n.workspace_id))m[n.workspace_id]=(m[n.workspace_id]||0)+1});return m}
 function renderBell(){const n=ntUnread();if(typeof fillWS==='function'&&WSL.length){const k=JSON.stringify(wsUnread());if(k!==renderBell._k){renderBell._k=k;fillWS()}}const b=$('bellN');b.hidden=!n;b.textContent=n?(n>99?'99+':String(n)):'';$('bellBtn').setAttribute('aria-label',(LANG==='en'?'Notifications':'Notifikasi')+(n?` (${n})`:''));
  if($('bellPop').hidden)return;const en=LANG==='en';
  const L=NT.list.filter(ntMine);const other=wsUnread();const oth=Object.entries(other).map(([id,c])=>({id,c,name:(WSL.find(w=>w.id===id)||{}).name||''})).filter(x=>x.name);
- const scope=WS?`<div class="bpscope">${en?'Showing':'Menampilkan'} <b>${esc(WS.name||'')}</b>${en?' + private and group chats':' + chat pribadi & grup'}</div>`:'';
+ const scope=WS?`<div class="bpscope">${en?'Showing':'Menampilkan'} <b>${esc(WS.name||'')}</b>${en?' + tags in your chats':' + tag di chat'}</div>`:'';
  const othH=oth.length?`<div class="bpother">${en?'New in other workspaces:':'Baru di workspace lain:'} ${oth.map(x=>`<button type="button" class="lnk" data-wsgo="${esc(x.id)}">${esc(x.name)} (${x.c})</button>`).join(' ')}</div>`:'';
  $('bellList').innerHTML=scope+othH+(L.length?L.map(x=>`<button type="button" class="bpi${x.read_at?'':' un'}" data-nid="${x.id}"><span class="bpdot"></span><span><b>${esc(ntTitle(x.title))}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<small>${ntAgo(x.created_at)}</small></span></button>`).join('')
   :`<div class="bpempty">${WS?(en?'No notifications in this workspace yet.':'Belum ada notifikasi di workspace ini.'):(en?'No notifications yet.':'Belum ada notifikasi.')}</div>`);
