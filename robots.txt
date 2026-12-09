@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /approve.html
+
+Sitemap: https://tethreal.site/sitemap.xml
