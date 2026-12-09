@@ -3061,8 +3061,9 @@ function vacFee(s){const m=/(IDR|Rp)\.?\s*([\d.,]+)\s*(million|juta|jt)?/i.exec(
 const VAC_MONEY=/(€|EUR|USD|SAR|AED|\$)\s*[\d.,]+|[\d.,]+\s*(€|EUR|USD|SAR|AED)\b/i;
 function vacPosLine(l){let q=1,t=l.trim();const qm=/^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*(?:x\s+|×\s*)?(?=[A-Za-zÀ-ž(])(.+)$/.exec(t);if(qm){q=+(qm[2]||qm[1]);t=qm[3]}
  let sal='';const pm=/\(([^()]*(?:salary|gaji|€|EUR|USD)[^()]*)\)\s*$/i.exec(t);if(pm){sal=pm[1].replace(/^(starting\s+)?(net\s+)?(salary|gaji)\s*:?\s*/i,'').trim();t=t.slice(0,pm.index)}
- else{const parts=t.split(/\s+[–—-]\s+/);if(parts.length>1&&VAC_MONEY.test(parts[parts.length-1])){sal=parts.pop();t=parts.join(' – ')}}
+ else{const parts=t.split(/\s+[–—-]\s+/);if(parts.length>1&&(VAC_MONEY.test(parts[parts.length-1])||/^[\d.,]{3,}$/.test(parts[parts.length-1]))){sal=parts.pop();t=parts.join(' – ')}}
  t=t.replace(/\s*[–—-]\s*$/,'').trim();if(!t||t.length>140)return null;if(!qm&&!sal)return null;return {qty:q,title:t,salary:sal.replace(/^\(|\)$/g,'').trim()}}
+function vacSplitPos(l){const toks=String(l).split(/\s+(?=\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Z][a-z])/);const out=[];let acc='';for(const t of toks){if(acc&&(VAC_MONEY.test(acc)||/[–-]\s*[\d.,]{3,}\s*$/.test(acc))){out.push(acc);acc=t}else acc=acc?acc+' '+t:t}if(acc)out.push(acc);return out}
 function vacTitleSplit(title,country){let t=title.trim(),contract='';
  const cm=/^((?:long|seasonal|full|short)?\s*contract\s*[\d–\-]*\s*(?:years?|months?)?|[\d–\-]+\s*(?:years?|months?)\s*(?:hospitality\s+)?contracts?(?:\s+\d+\s*(?:years?|months?))?|seasonal contract[^,]*?\d+\s*months?)\s+in\s+/i.exec(t);
  if(cm){contract=cm[1].trim();t=t.slice(cm[0].length)}
@@ -3071,9 +3072,10 @@ function vacTitleSplit(title,country){let t=title.trim(),contract='';
  let city='';const lm=/^([A-ZÀ-Ž][^,]{1,40}),\s*(.+)$/.exec(loc||'');if(lm&&vacCountry(lm[2]))city=lm[1].trim();
  if(!loc){const cm2=/^(.+?),\s*([A-Za-zÀ-ž .&-]+)$/.exec(emp);if(cm2&&vacCountry(cm2[2])){emp=cm2[1].trim()}}
  if(vacCountry(emp)&&emp.toLowerCase().replace(/[^a-z]/g,'')===String(vacCountry(emp)).toLowerCase().replace(/[^a-z]/g,'')&&city)emp=city;
- let noName=!!contract&&!loc&&/,/.test(t)&&!!vacCountry(t);
+ const pre=t.split(',')[0].trim();let noName=!!contract&&!loc&&!!vacCountry(t)&&(/,/.test(t)?!/\s/.test(pre):vacCountry(pre)&&pre.toLowerCase().replace(/[^a-z]/g,'')===String(vacCountry(pre)).toLowerCase().replace(/[^a-z]/g,''));
  if(contract&&!loc&&!/,/.test(t)&&country){const al=(VAC_C.find(c=>c[0]===country)||[,,[]])[2].concat([country.toLowerCase()]).filter(x=>!/^(red sea|jeddah|riyadh|neom|sarajevo|mostar|dubai|abu dhabi)$/.test(x));for(const x of al.sort((p,q)=>q.length-p.length)){const re=new RegExp('\\s+'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i');if(re.test(emp)){emp=emp.replace(re,'');break}}}
- return {emp:emp.replace(/\s+/g,' ').trim(),city,contract,noName}}
+ {const cm3=/^(.{6,}),\s*([A-ZÀ-Ž][\wÀ-ž'-]+)$/.exec(emp);if(cm3&&!city&&!vacCountry(cm3[2])){emp=cm3[1];city=cm3[2]}}
+ return {emp:emp.replace(/\s+/g,' ').replace(/[\s,;:–-]+$/,'').trim(),city,contract,noName}}
 function vacParse(lines){
  const L=lines.map(s=>s==='\f'?'\f':String(s||'').replace(/\s+/g,' ').trim());const pages=[];let cur=[];for(const l of L){if(l==='\f'){pages.push(cur);cur=[];continue}if(l)cur.push(l)}if(cur.length)pages.push(cur);
  const first=pages[0]||[];const all=[];const head=new Set();
@@ -3082,23 +3084,23 @@ function vacParse(lines){
  const body=all.slice(header.length);
  const title=(header[0]||'').replace(/^urgent\W*/i,'');const url=(header.join(' ').match(/https?:\/\/\S+|www\.\S+/i)||[''])[0].replace(/[–—]/g,'-');
  const htxt=header.join(' ');let country=vacCountry(title)||vacCountry(htxt)||vacCountry(all.slice(0,40).join(' '));
- const ts=vacTitleSplit(title,country);let employer=ts.emp||'Tanpa nama';let city=ts.city;if(ts.noName){employer=title.replace(/,\s*[^,]+$/,'').trim();if(!city)city=ts.emp}
+ const ts=vacTitleSplit(title,country);let employer=ts.emp||'Tanpa nama';let city=ts.city;if(ts.noName){if(!city&&!vacCountry(ts.emp))city=ts.emp;employer=(ts.contract?ts.contract+' – ':'')+(city||country||ts.emp)}
  if(!city)for(const h of header.slice(1)){const m=/\b(?:in|di)\s+([A-ZÀ-Ž][\wÀ-ž .'-]{1,40}?),\s*([A-Za-zÀ-ž .&-]+)$/.exec(h);if(m){city=m[1].trim();if(!country)country=vacCountry(m[2]);break}}
  const S={};let sec='intro';const push=(k,t)=>{(S[k]=S[k]||[]).push(t)};
  for(const l of body){const h=VAC_H.find(h=>h[1].test(l));if(h){sec=h[0];const rest=l.replace(h[1],'').replace(/^[:\s]+/,'').trim();if(sec==='docs')push('docs','##'+rest.replace(/^(for|untuk)\s+/i,''));else if(rest)push(sec,rest);continue}push(sec,l)}
  const list=k=>{const out=[];for(let l of (S[k]||[])){l=l.replace(/^[●•▪◦\-–*·]\s*/,'');const cont=out.length&&/^[a-z(]/.test(l);if(cont)out[out.length-1]+=' '+l;else out.push(l)}return out.filter(Boolean)};
  const para=k=>(S[k]||[]).join(' ').replace(/\s+/g,' ').trim();
- const positions=[];for(const l of list('pos')){const p=vacPosLine(l);if(p)positions.push(p)}
+ const positions=[];for(const l0 of list('pos'))for(const l of vacSplitPos(l0)){const p=vacPosLine(l);if(p)positions.push(p)}
  if(!positions.length)for(const k of ['intro','ben','cond'])for(const l of list(k)){const p=/^\d/.test(l)&&vacPosLine(l);if(p&&p.salary)positions.push(p)}
  const pays=[];for(const l of (S.pay||[])){const mm=/^(.+?)\s+[–—-]\s+(.+)$/.exec(l);if(mm&&!/^paid\b|^dibayar/i.test(l))pays.push({label:mm[1].trim(),amount:mm[2].trim(),when:''});else if(pays.length)pays[pays.length-1].when=(pays[pays.length-1].when+' '+l).trim()}
- const cl=list('contract');let benefits=[...list('ben'),...cl.slice(1)];let contract=(cl[0]||'')||ts.contract;let salary=para('salary');
+ const cl=list('contract');let benefits=[...list('ben'),...cl.slice(1)];let contract=(cl[0]||'')||ts.contract;let site=url;{const um=/(https?:\/\/\S+|www\.\S+)/i.exec(contract);if(um){if(!site)site=um[1].replace(/[–—]/g,'-');contract=contract.replace(um[1],'').trim()}if(!site){const ul=all.slice(0,8).join(' ').match(/https?:\/\/\S+|www\.\S+/i);if(ul)site=ul[0].replace(/[–—]/g,'-')}}if(ts.noName&&site){const lab=(site.replace(/^https?:\/\/(www\.|m\.)?/i,'').split(/[./]/)[0]||'');if(lab.length>2)employer=lab[0].toUpperCase()+lab.slice(1)+(city?' – '+city:'')}let salary=para('salary');
  benefits=benefits.filter(b=>{let m;if((m=/^contract\s*:\s*(.+)$/i.exec(b))){if(!contract)contract=m[1];return false}if((m=/^(starting\s+)?(net\s+)?salary\s*:\s*(.+)$/i.exec(b))){if(!salary)salary=m[3];return false}return true});
- if(!salary)salary=(positions[0]&&positions[0].salary)||'';
+ if(!salary)salary=(positions[0]&&positions[0].salary)||'';if(salary.length>90){const sm=/^.*?\b(?:per month|\/\s*month|month|bulan|per day|hari)\b\.?/i.exec(salary);salary=sm?sm[0]:salary.slice(0,90)}
  let fee=para('fee');if(!fee){const fl=all.find(l=>/agency fee/i.test(l));if(fl)fee=fl.replace(/^.*agency fee\s*:?\s*/i,'')}
  const notes=[para('note'),para('cond')?'Ketentuan: '+list('cond').join('; '):'',para('excl')?'Biaya agency tidak termasuk: '+para('excl').replace(/^\*?\s*/,''):''];
  const docs=[],dnotes=[];let grp='',lastT=null;for(const raw of (S.docs||[])){if(raw.startsWith('##')){grp=raw.slice(2).trim();lastT=null;continue}const bullet=/^[●•▪◦\-–·]\s*/.test(raw);const star=/^\*/.test(raw);const t=raw.replace(/^[●•▪◦\-–*·]\s*/,'').trim();if(!t)continue;
   if(star){dnotes.push(t);lastT='n';continue}if(!bullet&&lastT&&/^[a-z(]/.test(t)){if(lastT==='n')dnotes[dnotes.length-1]+=' '+t;else docs[docs.length-1].t+=' '+t;continue}docs.push({g:grp,t});lastT='d'}
- const v={employer,country:country||'',city,website:url,positions,hours:para('hours'),requirements:list('req'),benefits,contract,salary,fee,fee_idr:vacFee(fee),payments:pays,docs:docs.map(d=>(d.g?d.g+': ':'')+d.t),notes:[/^urgent/i.test(header[0]||'')?'URGENT':'',...notes,...dnotes].filter(Boolean).join('\n\n'),title:header[0]||''};
+ const v={employer,country:country||'',city,website:site,positions,hours:para('hours'),requirements:list('req'),benefits,contract,salary,fee,fee_idr:vacFee(fee),payments:pays,docs:docs.map(d=>(d.g?d.g+': ':'')+d.t),notes:[/^urgent/i.test(header[0]||'')?'URGENT':'',...notes,...dnotes].filter(Boolean).join('\n\n'),title:header[0]||''};
  v.sector=vacSector(employer+' '+title,positions);return v}
 /* PDF satu dokumen berisi banyak tab: halaman dengan judul (baris pertama) yang sama = satu lowongan. */
 function vacSplitDoc(lines){const pages=[];let cur=[];for(const l of lines){if(l==='\f'){pages.push(cur);cur=[];continue}if(String(l).trim())cur.push(l)}if(cur.length)pages.push(cur);
@@ -3140,17 +3142,18 @@ function vacRender(){if(!$('vacList'))return;const E=vE();vacCatRender();vacSrcR
  $('vacChips').innerHTML=order.length>1?`<button type="button" data-vc=""${!VAC.c?' class="on"':''}>${vT('Semua negara','All countries')} <small>${L.length}</small></button>`+order.map(c=>`<button type="button" data-vc="${esc(c)}"${VAC.c===c?' class="on"':''}>${vacFlag(c)} ${esc(c)} <small>${groups[c].length}</small></button>`).join(''):'';
  if(!L.length){$('vacList').innerHTML=`<div class="panel vempty"><b>${inCat.length?(VAC.q?vT('Tidak ada yang cocok','No matches'):VAC.arc?vT('Belum ada lowongan di arsip','No archived vacancies'):vT('Semua lowongan sudah diarsipkan','Every vacancy is archived')):vT('Belum ada lowongan','No vacancies yet')}</b><span class="note">${inCat.length?'':vT('Klik "Upload PDF" lalu pilih satu atau beberapa PDF lowongan. Posisi, gaji, negara, dan biaya terisi sendiri.','Click "Upload PDF" and pick one or more vacancy PDFs. Positions, salary, country and fees fill in automatically.')}</span></div>`;return}
  $('vacList').innerHTML=order.filter(c=>!VAC.c||VAC.c===c).map(c=>{const vs=groups[c];const qty=vs.reduce((s,v)=>s+vQty(v),0);
-  const bySec={};vs.forEach(v=>{(bySec[v.sector||'Lainnya']=bySec[v.sector||'Lainnya']||[]).push(v)});
-  const sum=Object.keys(bySec).sort((a,b)=>bySec[b].length-bySec[a].length).map(s=>{const xs=bySec[s];const pos={};xs.forEach(v=>(v.positions||[]).forEach(p=>{const k=p.title.replace(/\s+[–—-]\s+.*$/,'').trim();pos[k]=(pos[k]||0)+(+p.qty||1)}));
-   const pp=xs.flatMap(vPay);const rng=pp.length?(Math.min(...pp)===Math.max(...pp)?vMoney(pp[0]):vMoney(Math.min(...pp))+'–'+vMoney(Math.max(...pp))):'';
-   const cities=[...new Set(xs.map(v=>v.city).filter(Boolean))];
-   return `<div class="vsr"><span class="vtag">${esc(vSec(s))}</span><p><b>${xs.length} ${(()=>{const nm=['Restoran','Hotel','Pabrik'].includes(s);return E?(nm?vSec(s).toLowerCase().replace('factory','factor'):'employer')+(nm&&s==='Pabrik'?(xs.length>1?'ies':'y'):(xs.length>1?'s':'')):(nm?s.toLowerCase():'perusahaan')})()}</b>${cities.length?(E?' in ':' di ')+esc(cities.join(', ')):''} ${E?'needs':'butuh'} ${Object.entries(pos).map(([k,n])=>`<b>${n}× ${esc(k)}</b>`).join(', ')||'–'}${rng?`. ${E?'Salary':'Gaji'} ${rng}/${E?'month':'bulan'}`:''}.</p></div>`}).join('');
-  return `<section class="panel vcountry"><div class="vch"><span class="fl" aria-hidden="true">${vacFlag(c)}</span><div><h3>${esc(c)}</h3><p class="note">${vs.length} ${E?'vacanc'+(vs.length>1?'ies':'y'):'lowongan'} · ${qty} ${E?'candidates needed':'kandidat dibutuhkan'}</p></div></div>
-   <div class="vsum">${sum}</div>
-   <div class="vgrid">${vs.map(v=>`<button type="button" class="vcard${v.active?'':' off'}" data-vid="${esc(v.id)}"><div class="vt"><b>${esc(v.employer)}</b><span class="vtag">${esc(vSec(v.sector||'Lainnya'))}</span></div>${v.city?`<span class="vm">${esc(v.city)}${v.country?', '+esc(v.country):''}</span>`:''}
-    <ul>${(v.positions||[]).slice(0,4).map(p=>`<li><span class="q">${+p.qty||1}×</span><span>${esc(p.title)}${p.salary?`<em>${esc(p.salary)}</em>`:''}</span></li>`).join('')}${(v.positions||[]).length>4?`<li class="note">+${v.positions.length-4} ${vT('posisi lain','more')}</li>`:''}</ul>
-    <div class="vf">${v.source_id?`<span class="vpill vgd">Google Docs</span>`:''}${/(^|\n)URGENT/.test(v.notes||'')?`<span class="vpill vurg">URGENT</span>`:''}${v.contract?`<span class="vpill">${vT('Kontrak','Contract')} ${esc(v.contract)}</span>`:''}${v.fee_idr?`<span class="vpill">${vT('Biaya','Fee')} Rp${(v.fee_idr/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})} ${vT('jt','M')}</span>`:''}</div></button>`).join('')}</div></section>`}).join('')}
+  const roles={};vs.forEach(v=>(v.positions||[]).forEach(p=>{const r=vRole(p.title);if(r)roles[r]=(roles[r]||0)+(+p.qty||1)}));
+  const top=Object.entries(roles).sort((a,b)=>b[1]-a[1]);const rng=vSalRange(vs.flatMap(v=>v.positions||[]));
+  return `<section class="panel vcountry"><div class="vch"><span class="fl" aria-hidden="true">${vacFlag(c)}</span><div class="vchm"><h3>${esc(c)}</h3><p class="note">${vs.length} ${E?'vacanc'+(vs.length>1?'ies':'y'):'lowongan'} · ${qty} ${E?'people needed':'orang dibutuhkan'}${rng?' · '+esc(rng)+(E?'/mo':'/bln'):''}</p></div></div>
+   ${top.length?`<p class="vtop"><span>${vT('Paling dibutuhkan','Most needed')}</span>${top.slice(0,4).map(([r,n])=>`<b>${esc(r)} <i>${n}</i></b>`).join('')}${top.length>4?`<em>+${top.length-4} ${vT('posisi lain','more')}</em>`:''}</p>`:''}
+   <div class="vrows">${vs.map(v=>{const ps=v.positions||[];const names=[...new Set(ps.map(p=>vRole(p.title)||p.title))];const sal=vSalRange(ps);const urg=/(^|\n)URGENT/.test(v.notes||'');
+    return `<button type="button" class="vrow${v.active?'':' off'}" data-vid="${esc(v.id)}"><span class="vr1"><b>${esc(v.employer)}${urg?' <span class="vurgd">URGENT</span>':''}</b><small>${esc(v.city||vSec(v.sector||'Lainnya'))}</small></span><span class="vr2"><b>${vQty(v)} ${vT('orang','people')}</b><small>${esc(names.slice(0,2).join(', '))}${names.length>2?` +${names.length-2}`:''}</small></span><span class="vr3"><b>${sal?esc(sal):'–'}</b><small>${v.fee_idr?'Fee Rp'+(v.fee_idr/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+(E?' M':' jt'):'&nbsp;'}</small></span><svg class="vchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`}).join('')}</div></section>`}).join('')}
 function vacCatRender(){const el=$('vacCat');if(!el)return;el.innerHTML=Object.entries(VAC_CATS).map(([k,c])=>{const n=VAC.list.filter(v=>v.active&&vacCatOf(v)===k).length;return `<button type="button" role="tab" aria-selected="${k===VAC.cat}" data-vcat="${k}"${k===VAC.cat?' class="on"':''}><span aria-hidden="true">${c.ic}</span>${c.n}<small>${n}</small></button>`}).join('')}
+
+function vRole(t){let s=String(t||'').replace(/\([^)]*\)/g,' ').replace(/\b(male|female|men|women|pria|wanita)\b/gi,' ').split(/\s+[–—-]\s+|\s*\/\s*/)[0].replace(/\s+/g,' ').trim();s=s.replace(/\bwaitress(es)?\b/i,'Waiter').replace(/\bAsst\.?\b/i,'Assistant').replace(/\bHK\b/,'Housekeeping').replace(/\bFO\b/,'Front Office');
+ s=s.split(' ').map(w=>/(ss|us|is)$/i.test(w)?w:w.replace(/(ie)s$/i,'y').replace(/([^s])s$/i,'$1')).join(' ');return s?s[0].toUpperCase()+s.slice(1):''}
+function vSalRange(ps){const xs=[];for(const p of ps||[]){const s=String(p.salary||'');const m=/(€|EUR|USD|\$|SAR|AED)\s*([\d.,]+)|([\d.,]+)\s*(€|EUR|USD|SAR|AED)\b/i.exec(s);if(!m)continue;let cur=(m[1]||m[4]).toUpperCase();cur=cur==='EUR'||cur==='€'?'€':cur==='$'?'USD':cur;const n=parseFloat((m[2]||m[3]).replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));if(!(n>=50))continue;xs.push({cur,n})}
+ if(!xs.length)return '';const cur=xs[0].cur;const ns=xs.filter(x=>x.cur===cur).map(x=>x.n);const f=n=>Math.round(n).toLocaleString(LOC());const lo=Math.min(...ns),hi=Math.max(...ns);const pre=cur==='€'?'€':cur+' ';return lo===hi?pre+f(lo):pre+f(lo)+'–'+f(hi)}
 const vList=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 function vacShow(id){const v=VAC.list.find(x=>x.id===id);if(!v)return;const E=vE();
  $('vacDlgB').innerHTML=`<div class="vdh"><span class="fl" aria-hidden="true">${vacFlag(v.country)}</span><div><h3>${esc(v.employer)}</h3><p class="note" style="margin:4px 0 0">${esc([v.city,v.country].filter(Boolean).join(', '))}${v.website?` · <a href="${esc(/^https?:/i.test(v.website)?v.website:'https://'+v.website)}" target="_blank" rel="noopener">${vT('Website','Website')}</a>`:''}</p></div><button type="button" class="btn ghost sm x" data-vx>${vT('Tutup','Close')}</button></div>
