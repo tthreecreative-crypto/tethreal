@@ -955,6 +955,36 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
 /* dropdown platform: benar-benar tanpa gerak */
 #app .pfdd,#app .pfdd *{transition:none!important;animation:none!important}
 #app .pfdd button:active,#app .pfdd button:active:not(:disabled){transform:none!important}
+#chatEmo{flex:none;padding:0 12px;min-width:44px}
+.empick{position:relative;width:min(420px,100%);box-sizing:border-box;margin:0 0 8px;border:1px solid var(--line);border-radius:18px;background:var(--card,var(--bg));box-shadow:0 12px 32px -18px rgba(9,14,44,.35);padding:8px 10px 10px;max-width:420px;margin-left:auto}
+.emtabs{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.emtabs button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px;color:var(--mute);cursor:pointer}
+.emtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.emtabs .emx{margin-left:auto;font-size:20px;line-height:1;padding:4px 10px}
+.emcats{display:flex;gap:2px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px;overflow-x:auto}
+.emcats button{border:0;background:none;font-size:19px;padding:5px 8px;border-radius:10px;cursor:pointer;opacity:.55}
+.emcats button.on{opacity:1;background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.emgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));max-height:230px;overflow-y:auto;overscroll-behavior:contain}
+.emgrid button{border:0;background:none;font-size:24px;line-height:1;padding:7px 0;border-radius:10px;cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.emgrid button:hover,.emgrid button:focus-visible{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.emgrid.stk{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));max-height:260px}
+.emgrid.stk button{font-size:44px;padding:8px 0}
+.emhint{margin:0 2px 6px;font-size:12px;color:var(--mute)}
+.cm.cbig .cb{background:none!important;box-shadow:none!important;padding:0 2px!important;font-size:56px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.cm.cbig .cb .ctm{display:block;float:none;margin:2px 0 0;font:500 11px/1.2 "Manrope",system-ui,sans-serif;letter-spacing:0;color:var(--mute)!important;text-align:right;opacity:.8}
+.cm:not(.me).cbig .cb .ctm{text-align:left}
+.cm.me.cbig .cb .ctm{color:var(--mute)!important}
+@media (max-width:640px){.empick{width:100%;max-width:none}.emgrid button{font-size:26px}}
+/* header chat: satu baris rapi */
+.chhead{gap:10px;min-height:44px}
+.chhead #chAv{display:grid;place-items:center;flex:none;line-height:0}
+.chhead .chtt{flex:1;min-width:0;gap:2px;align-content:center}
+.chhead .chtt b{line-height:1.25}
+.chhead #chatWs{display:block;margin:0;font-size:12.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chhead .chback{width:32px;height:36px;display:grid;place-items:center;padding:0;margin-right:-4px;flex:none}
+.chhead .chren{align-self:center}
+
+/*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#f4f6fb;--card:#ffffff;--ink:#111a33;--mute:#5e6782;--line:#e6eaf3;--blue2:#e9efff;--tagbg:#e9efff;--tag:#1445ce}:root[data-theme=dark]{--bg:#0d1224;--bg2:#0a0f1e;--card:#141b33;--ink:#eef1fa;--mute:#9aa4c2;--line:#232c4a;--blue2:#1b2752;--tagbg:#1b2752;--tag:#a9c0ff}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#c9d8ff}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#c9d8ff}.bpi.un{background:#f3f6ff}:root[data-theme=dark] .bpi.un{background:#17213f}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#f8faff}:root[data-theme=dark] .mbmail{background:#141c33}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#c9d8ff}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#c9d8ff}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#c9d8ff}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#c9d8ff}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#1a5bc4}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#c9d8ff}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#c9d8ff}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#c9d8ff}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#c9d8ff}:root{--bg:#F5F6FB;--bg2:#F1F2F8;--card:#FFFFFF;--ink:#090E2C;--mute:#5B6386;--line:#E7E9F3;--blue2:#EEF1FF;--tagbg:#EEF1FF;--tag:#2E4BFF}:root[data-theme=dark]{--bg:#090E2C;--bg2:rgba(255,255,255,.05);--card:#111845;--ink:#FFFFFF;--mute:#AEB5DA;--line:rgba(255,255,255,.1);--blue2:rgba(46,75,255,.24);--tagbg:rgba(46,75,255,.24);--tag:#C7CFFF}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(9,14,44,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #DCDFEC}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(6,10,34,.72)}.side .ngrp.nact>.ngh.nmain{color:#2E4BFF;box-shadow:inset 0 0 0 1px rgba(46,75,255,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(122,141,255,.35)}.side .ngb button.on{color:#2E4BFF}:root[data-theme=dark] .side .ngb button.on{color:#fff}}/*/ld-fallback*/
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1125,7 +1155,7 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
        <h4>Anggota</h4><div id="giList" data-nt></div>
        <form id="giAdd" class="dmfind" style="padding:0;margin-top:10px" autocomplete="off"><label class="note" for="giEmail">Tambah anggota lewat email</label><div class="arf"><input id="giEmail" type="email" maxlength="120" placeholder="nama@kantor.com"><button class="btn sm" type="submit">Tambah</button></div><p class="note" id="giMsg" style="margin:0" data-nt></p></form>
        <button class="btn ghost sm dl" type="button" id="giLeave" style="margin-top:18px">Keluar dari grup</button></div></div>
-     <div class="chnew" id="chNew" hidden><button type="button" class="btn sm" id="chNewBtn">Pesan baru ↓</button></div><div class="mpick" id="mPick" role="listbox" aria-label="Sebut anggota" hidden data-nt></div><form class="chatf" id="chatForm" autocomplete="off"><textarea id="chatIn" rows="1" maxlength="2000" placeholder="Tulis pesan… (ketik @ untuk tag)" aria-label="Tulis pesan" aria-autocomplete="list" aria-controls="mPick"></textarea><button class="btn ghost" type="button" id="chatTpl" aria-label="Template balas chat" title="Template balas chat" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></button><button class="btn" type="submit" id="chatSend" aria-label="Kirim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></form></div>
+     <div class="chnew" id="chNew" hidden><button type="button" class="btn sm" id="chNewBtn">Pesan baru ↓</button></div><div class="mpick" id="mPick" role="listbox" aria-label="Sebut anggota" hidden data-nt></div><div class="empick" id="emoPick" role="dialog" aria-label="Emoji dan stiker" hidden data-nt></div><form class="chatf" id="chatForm" autocomplete="off"><textarea id="chatIn" rows="1" maxlength="2000" placeholder="Tulis pesan… (ketik @ untuk tag)" aria-label="Tulis pesan" aria-autocomplete="list" aria-controls="mPick"></textarea><button class="btn ghost" type="button" id="chatEmo" aria-label="Emoji dan stiker" title="Emoji dan stiker" aria-haspopup="dialog" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/></svg></button><button class="btn ghost" type="button" id="chatTpl" aria-label="Template balas chat" title="Template balas chat" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></button><button class="btn" type="submit" id="chatSend" aria-label="Kirim"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></form></div>
    </div>
   </section>
   <section id="v-adreceipt" hidden>
@@ -1386,7 +1416,7 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612100500"></script>
+<script src="app.js?v=202612100800"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
