@@ -799,6 +799,19 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
 #landing .wplane{inset:0;transform:none;gap:10px}#landing .wtrack{gap:10px}#landing .wcol{height:100%}
 #landing .gchip{left:50%;right:auto;top:7%;transform:translateX(-50%);white-space:nowrap}
 #landing .gweek{left:50%;right:auto;bottom:9%;transform:translateX(-50%);width:min(330px,94%);box-sizing:border-box}}
+
+.vsrc{margin-top:16px}.vsrcin{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;border:1px dashed var(--line);background:var(--bg2)}.vsrcin>div{flex:1 1 260px;display:grid;gap:2px}.vsrcin .note{margin:0}
+.vsrcf{display:flex;gap:8px;flex:1 1 360px}.vsrcf input{flex:1;min-width:0}
+.vsrcon{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+.vsrcon.err{background:color-mix(in srgb,var(--warn) 12%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.vsrcon .vdoc{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#1a73e8;color:#fff;flex:none}.vsrct{flex:1 1 220px;display:grid;gap:2px}.vsrct .note{margin:0;font-size:13px}.verr{font-size:13px;font-weight:700;color:light-dark(#8a5a00,#ffd27a)}
+.vpill.vgd{background:color-mix(in srgb,#1a73e8 14%,transparent);color:light-dark(#1a5bc4,#a8c7fa)}.vpill.vurg{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+
+.vcat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;max-width:520px}
+.vcat button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:13px;background:none;color:var(--mute);font:700 15px "Manrope",sans-serif;cursor:pointer;transition:background .18s,color .18s}
+.vcat button span{font-size:18px}.vcat button small{min-width:24px;height:22px;padding:0 7px;border-radius:99px;background:var(--bg2);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center}
+.vcat button.on{background:var(--ink);color:var(--card)}.vcat button.on small{background:color-mix(in srgb,var(--card) 22%,transparent);color:var(--card)}
+.vcat button:not(.on):hover{background:var(--bg2);color:var(--ink)}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1164,9 +1177,10 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
    <div class="panel" style="margin-top:18px"><h3>Aktivitas tim</h3><div id="tmAct"></div></div>
   </section>
   <section id="v-lowongan" hidden>
+   <div class="vcat" id="vacCat" role="tablist" aria-label="Kategori lowongan" data-nt></div>
    <div class="panel"><div class="vhead"><div><h3>Lowongan aktif</h3><p class="note" style="margin:4px 0 0">Upload PDF lowongan, datanya terisi sendiri dan dikelompokkan per negara.</p></div>
     <div class="sp"><input type="search" id="vacQ" placeholder="Cari posisi, negara, atau perusahaan" aria-label="Cari lowongan"><div class="chips" id="vacArc" role="group" aria-label="Status lowongan" data-nt></div><label class="btn" style="cursor:pointer">Upload PDF<input type="file" id="vacFile" accept="application/pdf,.pdf" multiple hidden></label></div></div>
-    <div class="vstats" id="vacStats" data-nt></div><p class="note" id="vacMsg" style="margin:10px 0 0" data-nt></p></div>
+    <div class="vsrc" id="vacSrc" data-nt></div><div class="vstats" id="vacStats" data-nt></div><p class="note" id="vacMsg" style="margin:10px 0 0" data-nt></p></div>
    <div class="vchips" id="vacChips" data-nt></div>
    <div id="vacList" data-nt></div>
   </section>
@@ -1226,7 +1240,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612091345"></script>
+<script src="app.js?v=202612091500"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
