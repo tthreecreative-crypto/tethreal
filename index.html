@@ -989,6 +989,51 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
 .bpother{padding:9px 16px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line);background:var(--bg2)}
 .bpother .lnk{font-size:12.5px;font-weight:700;padding:0 2px}
 
+.chhead .chcall{margin-left:auto}.chhead .chcall~.chren{margin-left:0}
+.callov{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1d2a6b 0%,#0a0f2e 55%,#070a20 100%);color:#fff;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));animation:cin .22s ease-out}
+.callov.out{animation:cout .2s ease-in forwards}
+@keyframes cin{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}@keyframes cout{to{opacity:0;transform:scale(.98)}}
+body.incall{overflow:hidden}
+.ctop{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 12px;text-align:center}
+.ctop b{font:700 18px/1.25 "Bricolage Grotesque","Manrope",sans-serif;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctop span{font-size:13px;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.cstage{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:1fr;grid-auto-rows:1fr}
+.cstage[data-n="2"]{grid-template-columns:1fr}
+@media (min-width:720px){.cstage[data-n="2"]{grid-template-columns:1fr 1fr}}
+.cstage[data-n="3"],.cstage[data-n="4"]{grid-template-columns:1fr 1fr}
+.cstage[data-n="5"],.cstage[data-n="6"]{grid-template-columns:1fr 1fr}
+@media (min-width:900px){.cstage[data-n="5"],.cstage[data-n="6"]{grid-template-columns:1fr 1fr 1fr}}
+.ctile{position:relative;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.06);min-height:0}
+.ctile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.ctile.hasv video{opacity:1}
+.ctile .cph{position:absolute;inset:0;display:grid;place-items:center}
+.ctile.hasv .cph{display:none}
+.ctile .cph>*{box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 0 14px rgba(255,255,255,.03)}
+.ctile.wait .cph>*{animation:cpulse 1.6s ease-in-out infinite}
+@keyframes cpulse{50%{box-shadow:0 0 0 10px rgba(46,75,255,.28),0 0 0 22px rgba(255,61,85,.12)}}
+.ctile .cnm{position:absolute;left:12px;bottom:10px;font-size:13px;font-weight:600;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px;display:inline-flex;gap:4px;align-items:center}
+.cself{position:absolute;right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px);width:112px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:2}
+.cself video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cself.scr video{transform:none;object-fit:contain}
+@media (min-width:720px){.cself{width:180px;aspect-ratio:4/3}}
+.cbar{display:flex;justify-content:center;gap:14px;padding-top:16px}
+.cbtn{width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;transition:background .15s}
+.cbtn:hover{background:rgba(255,255,255,.22)}.cbtn.off{background:#fff;color:#0a0f2e}.cbtn.on{background:#2E4BFF}
+.cbtn.red{background:#FF3D55}.cbtn.red:hover{background:#e8243d}.cbtn.green{background:#1fbf6a}.cbtn.green:hover{background:#18a85c}
+.cbtn:focus-visible{outline:3px solid #9DB0FF;outline-offset:3px}
+.cin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.cin .cav{position:relative;margin-bottom:22px}
+.cin .cav>i{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(157,176,255,.45);animation:cring 2s ease-out infinite}
+.cin .cav>i+i{animation-delay:1s}
+@keyframes cring{from{transform:scale(.9);opacity:1}to{transform:scale(1.5);opacity:0}}
+.cin .ckind{margin:0;color:rgba(255,255,255,.7);font-size:14px}
+.cin h2{margin:0 0 30px;font:700 26px/1.2 "Bricolage Grotesque","Manrope",sans-serif;max-width:86vw}
+.cinb{display:flex;gap:28px;align-items:flex-start}
+.cinb .cbtn{width:68px;height:68px;position:relative}
+.cinb .cbtn span{position:absolute;top:76px;left:50%;transform:translateX(-50%);font-size:12.5px;white-space:nowrap;color:rgba(255,255,255,.85)}
+.cinb .cbtn.ghost{background:rgba(255,255,255,.14)}
+@media (prefers-reduced-motion:reduce){.callov,.cin .cav>i,.ctile.wait .cph>*{animation:none!important}}
+
 /*ld-fallback*/@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffffff;--bg2:#f4f6fb;--card:#ffffff;--ink:#111a33;--mute:#5e6782;--line:#e6eaf3;--blue2:#e9efff;--tagbg:#e9efff;--tag:#1445ce}:root[data-theme=dark]{--bg:#0d1224;--bg2:#0a0f1e;--card:#141b33;--ink:#eef1fa;--mute:#9aa4c2;--line:#232c4a;--blue2:#1b2752;--tagbg:#1b2752;--tag:#a9c0ff}.side button.on{color:var(--blue)}:root[data-theme=dark] .side button.on{color:#c9d8ff}.chip.on{color:var(--blue)}:root[data-theme=dark] .chip.on{color:#c9d8ff}.bpi.un{background:#f3f6ff}:root[data-theme=dark] .bpi.un{background:#17213f}.cm.ment .cb{background:#fff7e0}:root[data-theme=dark] .cm.ment .cb{background:#3a2f10}.mbmail{background:#f8faff}:root[data-theme=dark] .mbmail{background:#141c33}.side .ngrp.nact>.ngh.nmain{color:var(--blue)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#c9d8ff}.side .ngb button.on{color:var(--blue)}:root[data-theme=dark] .side .ngb button.on{color:#c9d8ff}.vcard li .q{color:var(--blue)}:root[data-theme=dark] .vcard li .q{color:#c9d8ff}.vtag{color:var(--blue)}:root[data-theme=dark] .vtag{color:#c9d8ff}.verr{color:#8a5a00}:root[data-theme=dark] .verr{color:#ffd27a}.vpill.vgd{color:#1a5bc4}:root[data-theme=dark] .vpill.vgd{color:#a8c7fa}.vtop b i{color:var(--blue)}:root[data-theme=dark] .vtop b i{color:#c9d8ff}.vstep{color:var(--blue)}:root[data-theme=dark] .vstep{color:#c9d8ff}.dasg{color:var(--blue)}:root[data-theme=dark] .dasg{color:#c9d8ff}.pfd-ic{color:var(--blue)}:root[data-theme=dark] .pfd-ic{color:#c9d8ff}:root{--bg:#F5F6FB;--bg2:#F1F2F8;--card:#FFFFFF;--ink:#090E2C;--mute:#5B6386;--line:#E7E9F3;--blue2:#EEF1FF;--tagbg:#EEF1FF;--tag:#2E4BFF}:root[data-theme=dark]{--bg:#090E2C;--bg2:rgba(255,255,255,.05);--card:#111845;--ink:#FFFFFF;--mute:#AEB5DA;--line:rgba(255,255,255,.1);--blue2:rgba(46,75,255,.24);--tagbg:rgba(46,75,255,.24);--tag:#C7CFFF}#app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.20),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.14),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.12),transparent 70%)}:root[data-theme=dark] #app .main::before{background:radial-gradient(420px 220px at 30% 10%,rgba(46,75,255,.55),transparent 70%),radial-gradient(380px 200px at 58% 0%,rgba(255,61,85,.32),transparent 70%),radial-gradient(360px 200px at 82% 6%,rgba(122,77,255,.32),transparent 70%)}.kpi,.panel{box-shadow:0 18px 40px -30px rgba(9,14,44,.28)}:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{box-shadow:none}.btn.ghost{border:1px solid #DCDFEC}:root[data-theme=dark] .btn.ghost{border:1px solid rgba(255,255,255,.22)}.side{background:#FFFFFF}:root[data-theme=dark] .side{background:rgba(6,10,34,.72)}.side .ngrp.nact>.ngh.nmain{color:#2E4BFF;box-shadow:inset 0 0 0 1px rgba(46,75,255,.16)}:root[data-theme=dark] .side .ngrp.nact>.ngh.nmain{color:#fff;box-shadow:inset 0 0 0 1px rgba(122,141,255,.35)}.side .ngb button.on{color:#2E4BFF}:root[data-theme=dark] .side .ngb button.on{color:#fff}}/*/ld-fallback*/
 </style>
 <script src="config.js"></script>
@@ -1153,7 +1198,7 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
       <div id="grpQuick" class="gquick" data-nt></div><div id="grpPicked" class="gpick" data-nt></div><p class="note" id="grpMsg" style="margin:0" data-nt></p>
       <div class="arf"><button class="btn sm" type="submit" id="grpCreate">Buat grup</button><button class="btn ghost sm" type="button" id="grpCancel">Batal</button></div></form>
      <div class="chthreads" id="chThreads" data-nt></div></div>
-    <div class="chmain"><div class="chhead"><button class="chback" id="chBack" type="button" aria-label="Kembali ke daftar chat">‹</button><span id="chAv" data-nt></span><div class="chtt"><b id="chTitle" data-nt></b><small class="note" id="chatWs" data-nt></small></div><button type="button" class="chren" id="chInfo" aria-label="Info grup" title="Info grup" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button type="button" class="chren" id="chRename" aria-label="Ganti nama chat" title="Ganti nama chat" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
+    <div class="chmain"><div class="chhead"><button class="chback" id="chBack" type="button" aria-label="Kembali ke daftar chat">‹</button><span id="chAv" data-nt></span><div class="chtt"><b id="chTitle" data-nt></b><small class="note" id="chatWs" data-nt></small></div><button type="button" class="chren chcall" id="chCall" aria-label="Telepon" title="Telepon" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button type="button" class="chren" id="chVid" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg></button><button type="button" class="chren" id="chInfo" aria-label="Info grup" title="Info grup" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button><button type="button" class="chren" id="chRename" aria-label="Ganti nama chat" title="Ganti nama chat" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
      <div class="chatlist" id="chatList" role="log" aria-live="polite" data-nt></div>
      <div class="ginfo" id="grpInfo" hidden role="dialog" aria-modal="false" aria-labelledby="giTitle"><div class="ginh"><button class="chback" type="button" id="giBack" aria-label="Tutup info grup">‹</button><b id="giTitle">Info grup</b></div>
       <div class="gibody"><div class="giname"><span id="giAv" data-nt></span><div style="min-width:0;flex:1"><b id="giName" data-nt></b><small class="note" id="giCount" data-nt></small></div><button class="btn ghost sm" type="button" id="giRename">Ganti nama</button></div>
@@ -1421,7 +1466,8 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612101000"></script>
+<div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
+<script src="app.js?v=202612101200"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
