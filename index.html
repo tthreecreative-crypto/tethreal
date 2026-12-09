@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#1445ce">
+<meta name="theme-color" content="#2E4BFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="te.threal">
@@ -899,6 +899,58 @@ dialog[open]::backdrop{animation:fxBd .3s ease both}
 .pfd-f{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 6px 2px;border-top:1px solid var(--line)}
 .pfd-f button{border:0;background:none;color:var(--blue);font:700 13px "Manrope",sans-serif;cursor:pointer;padding:6px}
 @media(max-width:600px){.pfd-l{display:none}.pfd-m{right:auto;left:0}}
+/* ===== tema baru: terang & gelap ala landing te.threal ===== */
+:root{
+--bg:light-dark(#F5F6FB,#090E2C);--bg2:light-dark(#F1F2F8,rgba(255,255,255,.05));--card:light-dark(#FFFFFF,#111845);
+--ink:light-dark(#090E2C,#FFFFFF);--mute:light-dark(#5B6386,#AEB5DA);--line:light-dark(#E7E9F3,rgba(255,255,255,.1));
+--blue:#2E4BFF;--blue2:light-dark(#EEF1FF,rgba(46,75,255,.24));--red:#FF3D55;--deep:#090E2C;
+--tagbg:light-dark(#EEF1FF,rgba(46,75,255,.24));--tag:light-dark(#2E4BFF,#C7CFFF);
+--grad:linear-gradient(100deg,#2E4BFF 0%,#FF3D55 100%)}
+#app{position:relative}
+#app .main{position:relative;isolation:isolate}
+#app .main::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-40px;height:380px;pointer-events:none;
+ background:radial-gradient(420px 220px at 30% 10%,light-dark(rgba(46,75,255,.20),rgba(46,75,255,.55)),transparent 70%),radial-gradient(380px 200px at 58% 0%,light-dark(rgba(255,61,85,.14),rgba(255,61,85,.32)),transparent 70%),radial-gradient(360px 200px at 82% 6%,light-dark(rgba(122,77,255,.12),rgba(122,77,255,.32)),transparent 70%);filter:blur(10px)}
+h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter-spacing:-.03em}
+.mhead h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+#hello{background:linear-gradient(100deg,var(--ink) 0%,var(--ink) 38%,#2E4BFF 54%,#FF3D55 66%,var(--ink) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hello::after{content:".";-webkit-text-fill-color:#FF3D55;color:#FF3D55}
+.panel h3,.dth h3{font-weight:800;font-size:21px}
+.kpi,.panel{border-radius:22px;border:1px solid var(--line);box-shadow:light-dark(0 18px 40px -30px rgba(9,14,44,.28),none)}
+:root[data-theme=dark] .kpi,:root[data-theme=dark] .panel{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));backdrop-filter:blur(12px)}
+.dmon .kpi{background:var(--bg2);box-shadow:none;border:1px solid var(--line)}
+.kpi b,.dmon .kpi b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{border-radius:99px;background:var(--ink);color:var(--bg)}
+.btn:hover{filter:none;opacity:.9}
+.btn.ghost{border-radius:99px;background:transparent;color:var(--ink);border:1px solid light-dark(#DCDFEC,rgba(255,255,255,.22))}
+.btn.sm{border-radius:99px}
+.side .nnew,.bfab{background:var(--grad)!important;color:#fff!important;border-radius:99px!important;box-shadow:0 14px 30px -14px rgba(255,61,85,.6)}
+.bfab{border-radius:20px!important}
+.side{background:light-dark(#FFFFFF,rgba(6,10,34,.72))}
+.side .ngrp.nact>.ngh.nmain{background:var(--blue2);color:light-dark(#2E4BFF,#fff);box-shadow:inset 0 0 0 1px light-dark(rgba(46,75,255,.16),rgba(122,141,255,.35))}
+.side .ngb button.on{background:var(--bg2);color:light-dark(#2E4BFF,#fff)}
+.dempty2 .ic{background:var(--grad);color:#fff}
+#moUp .moi:first-child{background:var(--grad);border-color:transparent;color:#fff}
+#moUp .moi:first-child .note,#moUp .moi:first-child small{color:rgba(255,255,255,.85)!important}
+#moUp .moi:first-child .modot{background:#fff!important}
+.drow .ic{border-radius:14px}
+.nbadge{background:#FF3D55}
+:root[data-theme=dark] .bnav{background:rgba(9,14,44,.92);border-top-color:rgba(255,255,255,.1)}
+:root[data-theme=dark] dialog{background:#111845;color:#fff}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:rgba(255,255,255,.05);color:#fff;border-color:rgba(255,255,255,.14)}
+/* tombol tema */
+.thm{display:flex;gap:4px;margin:6px 0 2px;padding:4px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.thm button{flex:1;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font:700 12.5px "Manrope",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.thm button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -2px rgba(9,14,44,.18)}
+/* dropdown platform: tanpa animasi */
+.pfdd .pfd-m,.pfdd.open .pfd-m{animation:none!important}
+.pfd-ck,.pfd-ic,.pfd-cv{transition:none!important}
+.pfd-i .pfd-ck,.pfd-i.just .pfd-ck{animation:none!important}
+.pfd-ck svg path,.pfd-i.just .pfd-ck svg path{stroke-dasharray:none!important;stroke-dashoffset:0!important;transition:none!important}
+.pfd-i:active .pfd-ck{transform:none!important}
+
+:root[data-theme=dark]{--blue:#6F86FF}:root[data-theme=dark] [style*="#2E4BFF"]:not(.btn):not(button){color:#9DB0FF!important}
+:root[data-theme=dark] .side .nnew,:root[data-theme=dark] .bfab{background:linear-gradient(100deg,#2E4BFF 0%,#FF3D55 100%)!important}
+:root[data-theme=dark] [style*="background:#111111"],:root[data-theme=dark] [style*="background: #111111"]{background:#E6E8F5!important;color:#090E2C!important}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1032,6 +1084,7 @@ dialog[open]::backdrop{animation:fxBd .3s ease both}
   <div class="ngrp" data-g="tim"><button type="button" class="ngh nmain" data-go="tim" aria-expanded="false" aria-controls="ng-tim"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Tim &amp; chat</span><b id="chatNg" class="nbadge" hidden data-nt></b></button><div class="ngb" id="ng-tim" hidden><button data-v="chat">Chat<b id="chatN" class="nbadge" hidden data-nt></b></button><button data-v="tim">Tim &amp; Workspace</button></div></div>
   <div class="nsp"></div>
   <div class="ngrp" data-g="set"><button type="button" class="ngh nmain" data-go="set" aria-expanded="false" aria-controls="ng-set"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Pengaturan</span></button><div class="ngb" id="ng-set" hidden><button data-v="pengaturan">Pengaturan</button><button data-v="analytics">Data &amp; Integrasi</button><button data-v="langganan">Langganan</button><button data-v="pengguna" id="navAdmin" hidden>Pengguna</button><button id="logout">Keluar</button></div></div>
+  <div class="thm" id="thm" role="group" aria-label="Tema" data-nt></div>
   <span class="note brand" id="sync" style="margin:6px 10px 0">Memuat data…</span>
  </aside>
  <main class="main">
@@ -1329,7 +1382,7 @@ dialog[open]::backdrop{animation:fxBd .3s ease both}
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612092230"></script>
+<script src="app.js?v=202612100000"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>

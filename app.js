@@ -1,6 +1,6 @@
 (()=>{
 const PF={ig:['Instagram','IG','#d62976'],tt:['TikTok','TT','#111111'],yt:['YouTube','YT','#e62117'],fb:['Facebook','FB','#1877f2'],x:['X','X','#3a3a3a'],th:['Threads','TH','#5b5b5b']};
-const ST=[['ide','Ide','#7c8db5'],['script','Scripting','#e8a317'],['take','Take Konten','#d62976'],['edit','Editing','#8b5cf6'],['jadwal','Terjadwal','#1445ce'],['pub','Dipublikasikan','#16a34a']];
+const ST=[['ide','Ide','#7c8db5'],['script','Scripting','#e8a317'],['take','Take Konten','#d62976'],['edit','Editing','#8b5cf6'],['jadwal','Terjadwal','#2E4BFF'],['pub','Dipublikasikan','#16a34a']];
 const PIL=['Edukasi','Hiburan','Promo','Behind the scene','Testimoni'];
 const FMTS=[['reels','Reels'],['poster','Poster'],['carousel','Carousel']];const fmtL=k=>(FMTS.find(f=>f[0]===k)||['',''])[1];
 const VIEWS=['dashboard','kalender','konten','kanban','analytics'];
@@ -157,7 +157,7 @@ const i18nObs=new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(
 i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTRS});
 {const c=window.confirm.bind(window);window.confirm=m=>c(tr(m))}
 const durU=()=>LANG==='en'?['h','m','s']:['j','m','d'];
-function setLang(l,opts){LANG=l==='en'?'en':'id';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
+function setLang(l,opts){LANG=l==='en'?'en':'id';setTimeout(()=>{try{thmDraw()}catch(e){}},0);try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
  MONTHS.splice(0,12,...(LANG==='en'?MONTHS_EN:MONTHS_ID));DAYS.splice(0,7,...(LANG==='en'?DAYS_EN:DAYS_ID));
  document.documentElement.lang=LANG;document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.setAttribute('aria-pressed',b.dataset.lang===LANG)});
  document.querySelectorAll('.langT').forEach(b=>b.textContent=LANG==='en'?'ID':'EN');
@@ -3390,6 +3390,14 @@ mtLoad();
  window.fxBurst=burst;
  let lastV='';addEventListener('hashchange',()=>setTimeout(()=>{if(off())return;const v=typeof view!=='undefined'?view:'';if(v===lastV)return;lastV=v;const s=$('v-'+v);if(!s||s.hidden)return;s.classList.remove('fxin');void s.offsetWidth;s.classList.add('fxin');setTimeout(()=>s.classList.remove('fxin'),900)},0));
 })();
+
+/* Tema terang/gelap */
+(function(){const K='planner-theme';const get=()=>{try{return localStorage.getItem(K)==='dark'?'dark':'light'}catch(e){return 'light'}};
+ const apply=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#090E2C':'#2E4BFF';draw()};
+ const draw=()=>{const box=$('thm');if(!box)return;const t=document.documentElement.dataset.theme,E=LANG==='en';
+  box.innerHTML=`<button type="button" data-thm="light" aria-pressed="${t!=='dark'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>${E?'Light':'Terang'}</button><button type="button" data-thm="dark" aria-pressed="${t==='dark'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>${E?'Dark':'Gelap'}</button>`};
+ apply(get());$('thm').addEventListener('click',e=>{const b=e.target.closest('[data-thm]');if(!b)return;try{localStorage.setItem(K,b.dataset.thm)}catch(x){}apply(b.dataset.thm)});
+ window.thmDraw=draw})();
 setLang(LANG);
 gate();
 
