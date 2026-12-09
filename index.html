@@ -672,6 +672,95 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  .chatp{height:calc(100vh - 110px);height:calc(100dvh - 110px);min-height:240px}.vchat .mhead{display:none}.vchat .chatp{height:calc(100dvh - 76px)}.dlg{padding:16px;gap:10px}.side{padding-top:10px}.lhero .in{padding-top:28px}}
 @supports(padding:env(safe-area-inset-left)){@media(orientation:landscape){.main{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.mtop{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}}}
 @media(max-width:1100px),(pointer:coarse){.bellpop{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(420px,100vw);max-height:none;border-radius:0;border-width:0 0 0 1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:bsheet .25s cubic-bezier(.2,.8,.2,1)}body.bellopen{overflow:hidden}body.bellopen::after{content:'';position:fixed;inset:0;background:rgba(10,15,30,.35);z-index:65}.bellpop{z-index:70}}
+/* nav v2: 5 menu utama */
+.side .nnew{justify-content:center;min-height:46px;border-radius:14px;margin:6px 0 10px;background:var(--blue);color:#fff;font-weight:700}.side .nnew:hover{filter:brightness(1.08)}
+.side .ngh.nmain{min-height:44px;margin-top:2px;font:600 15px "Manrope",sans-serif;color:var(--ink);letter-spacing:0;justify-content:flex-start;padding:0 12px;border-radius:12px}
+.side .ngh.nmain .nic{flex:none;opacity:.85;transform:none!important}.side .ngh.nmain:hover{background:var(--bg2);color:var(--ink)}
+.side .ngrp.nact>.ngh.nmain{background:var(--blue2);color:light-dark(var(--blue),#c9d8ff);font-weight:700}.side .ngrp.nact>.ngh.nmain .nic{opacity:1}
+.side .ngrp.single .ngb{display:none!important}
+.side .ngb{margin:4px 0 6px 22px;padding-left:12px;border-left:2px solid var(--line)}
+.side .ngb button{min-height:38px;font-size:14px;font-weight:600;color:var(--mute)}.side .ngb button:hover{color:var(--ink);background:var(--bg2)}
+.side .ngb button.on{color:light-dark(var(--blue),#c9d8ff);background:none;box-shadow:inset 3px 0 0 var(--blue);font-weight:700}
+.side .nsp{flex:1 1 auto;min-height:16px}
+.subnav{display:none}.bnav,.bfab{display:none}#newBtn{display:none!important}
+@media(max-width:767px),(orientation:landscape) and (max-height:540px){
+.subnav:not([hidden]){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -14px 0;padding:2px 14px 4px}.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px "Manrope",sans-serif;cursor:pointer}
+.subnav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(64px + env(safe-area-inset-bottom));padding:6px 4px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line)}
+.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--mute);font:700 11px "Manrope",sans-serif;cursor:pointer;min-height:48px}
+.bnav button.on{color:var(--blue)}.bnav .nbadge{position:absolute;top:2px;left:calc(50% + 4px);min-width:17px;height:17px;font-size:10.5px;line-height:17px}
+.bfab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:41;width:56px;height:56px;border-radius:18px;border:0;background:var(--blue);color:#fff;box-shadow:0 14px 30px -10px rgba(46,75,255,.8);cursor:pointer}
+body.inapp .main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.vchat .bfab{display:none}body.vchat .main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.vchat .chatp{height:calc(100dvh - 76px - 64px - env(safe-area-inset-bottom))!important}
+body.navopen .bnav,body.navopen .bfab{visibility:hidden}
+}
+@media print{.bnav,.bfab,.subnav{display:none!important}}
+
+/* beranda v2 */
+.dtop{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:18px;align-items:start}
+@media(max-width:1000px){.dtop{grid-template-columns:1fr}}
+.dtoday{padding-bottom:6px}.dth{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}.dth h3{margin:0}
+.drow{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.drow .tm{width:74px;flex:none}.drow .tm b{display:block;font-size:15.5px}.drow .tm small{display:block;font-size:12px;font-weight:700}
+.drow .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.drow .tx{flex:1;min-width:0}.drow .tx strong{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drow .tx small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.drow .ac{display:flex;gap:8px;flex:none}.drow.done{opacity:.55}.drow.clk{cursor:pointer}
+.dempty{padding:18px 0 14px;border-top:1px solid var(--line);color:var(--mute)}
+.drow .ac .btn,.drow .tm small{white-space:nowrap}@media(max-width:600px){.drow{flex-wrap:wrap;gap:8px 12px}.drow .tm{width:70px}.drow .ac{width:100%;padding-left:82px;box-sizing:border-box}.drow .ac .btn{flex:1;padding:0 8px}}
+.dmon .dmh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.dmon .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.dmon .kpi{background:var(--bg2);box-shadow:none;border:0}
+/* maintenance */
+.mtov{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:hidden;background:#070B24;color:#fff;font-family:"Manrope",system-ui,sans-serif;isolation:isolate}
+.mtov[hidden]{display:none}
+.mtov .mtb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;z-index:-1;will-change:transform}
+.mtov .b1{width:56vmax;height:56vmax;background:#2E4BFF;left:-18vmax;top:-20vmax;animation:mtf1 18s ease-in-out infinite alternate}
+.mtov .b2{width:42vmax;height:42vmax;background:#FF3D55;right:-14vmax;bottom:-16vmax;opacity:.42;animation:mtf2 22s ease-in-out infinite alternate}
+.mtov .b3{width:30vmax;height:30vmax;background:#7C8CFF;left:40%;top:55%;opacity:.35;animation:mtf3 16s ease-in-out infinite alternate}
+@keyframes mtf1{to{transform:translate(18vmax,14vmax) scale(1.15)}}@keyframes mtf2{to{transform:translate(-16vmax,-12vmax) scale(.9)}}@keyframes mtf3{to{transform:translate(-22vmax,-26vmax) scale(1.25)}}
+.mtov .mtgrid{position:absolute;inset:-50%;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;transform:perspective(600px) rotateX(58deg);transform-origin:50% 60%;animation:mtgr 9s linear infinite;mask-image:radial-gradient(ellipse at 50% 60%,#000 20%,transparent 65%)}
+@keyframes mtgr{to{background-position:0 56px,0 0}}
+.mtc{width:min(680px,92vw);text-align:center;padding:28px 0}
+.mtlogo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin-bottom:34px;opacity:.95}
+.mtlogo i{width:36px;height:36px;border-radius:11px;background:#2E4BFF;display:grid;place-items:center;font-style:normal;position:relative;box-shadow:0 0 0 0 rgba(46,75,255,.7);animation:mtpulse 2.4s ease-out infinite}
+.mtlogo i::after{content:"";position:absolute;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;background:#FF3D55}
+@keyframes mtpulse{70%{box-shadow:0 0 0 18px rgba(46,75,255,0)}100%{box-shadow:0 0 0 0 rgba(46,75,255,0)}}
+.mtov h2{margin:0;font-family:"Bricolage Grotesque","Manrope",sans-serif;font-size:clamp(32px,6vw,56px);line-height:1.02;letter-spacing:-.035em;background:linear-gradient(100deg,#fff 0%,#fff 38%,#C7CFFF 50%,#fff 62%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mtsh 5s ease-in-out infinite}
+@keyframes mtsh{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.mtov .mtmsg{margin:16px auto 0;max-width:46ch;font-size:16.5px;line-height:1.55;color:#C7CFFF;white-space:pre-line}
+.mtcd{display:flex;justify-content:center;gap:clamp(8px,2vw,16px);margin:38px 0 10px}
+.mtu{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mtu .mtd{display:flex;gap:4px}
+.mtu .dg{position:relative;width:clamp(42px,9vw,68px);height:clamp(58px,12vw,90px);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);overflow:hidden;font:800 clamp(30px,6.5vw,52px)/1 "Bricolage Grotesque","Manrope",sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 18px 40px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.mtu .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.28)}
+.mtu .dg span{position:absolute;inset:0;display:grid;place-items:center}
+.mtu .dg span.in{animation:mtin .5s cubic-bezier(.2,.9,.25,1.15) both}
+.mtu .dg span.out{animation:mtout .5s ease-in both}
+@keyframes mtin{from{transform:translateY(-80%) rotateX(70deg);opacity:0;filter:blur(3px)}to{transform:none;opacity:1;filter:none}}
+@keyframes mtout{to{transform:translateY(80%) rotateX(-70deg);opacity:0;filter:blur(3px)}}
+.mtu small{font-size:12.5px;font-weight:700;color:#C7CFFF;letter-spacing:.02em}
+.mtsep{align-self:flex-start;height:clamp(58px,12vw,90px);display:grid;place-items:center;font:800 clamp(26px,5vw,40px)/1 "Bricolage Grotesque",sans-serif;color:rgba(255,255,255,.45);animation:mtbl 1s steps(1) infinite}
+@keyframes mtbl{50%{opacity:.25}}
+.mtbar2{width:min(460px,80vw);height:6px;margin:30px auto 0;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.mtbar2 i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2E4BFF,#7C8CFF,#FF3D55,#2E4BFF);background-size:300% 100%;animation:mtfl 3s linear infinite;transition:width 1s linear}
+@keyframes mtfl{to{background-position:300% 0}}
+.mtwhen{margin-top:14px;font-size:14px;color:#C7CFFF}
+.mtopen .mtwait{display:none}
+.mtwait{display:flex;justify-content:center;gap:10px;margin:40px 0 6px}.mtwait i{width:14px;height:14px;border-radius:50%;background:#fff;animation:mtdot 1.2s ease-in-out infinite}.mtwait i:nth-child(2){animation-delay:.15s;background:#7C8CFF}.mtwait i:nth-child(3){animation-delay:.3s;background:#FF3D55}
+@keyframes mtdot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-14px);opacity:1}}
+.mtdone{margin-top:34px;font:800 22px "Bricolage Grotesque",sans-serif;animation:mtin .6s both}
+.mtlinks{margin-top:36px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.mtlinks button{background:none;border:0;color:#C7CFFF;font:600 13.5px "Manrope",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:40px}.mtlinks button:hover{color:#fff}
+body.mtlock{overflow:hidden}
+.mtbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--warn) 16%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.mtbar.on{background:color-mix(in srgb,var(--red) 12%,var(--card));border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.mtbar .mtdt{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none;animation:mtpulse2 1.6s ease-out infinite}.mtbar.on .mtdt{background:var(--red)}
+@keyframes mtpulse2{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.mtbar .lnk{margin-left:auto}
+.mtadm .mtst{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;background:var(--bg2)}
+.mtadm .mtst i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.mtadm .mtst.on i{background:var(--red)}.mtadm .mtst.soon i{background:var(--warn)}
+.mtadm .mtmode{display:flex;gap:8px;margin:14px 0}.mtadm .mtg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mtadm textarea{width:100%;min-height:70px}
+.mtadm .mtbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.mtov *,.mtov{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -784,26 +873,40 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  </div>
 </div>
 
+<div class="mtov" id="mtOv" hidden role="alertdialog" aria-modal="true" aria-labelledby="mtH" data-nt>
+ <span class="mtb b1"></span><span class="mtb b2"></span><span class="mtb b3"></span><span class="mtgrid"></span>
+ <div class="mtc"><div class="mtlogo"><i>tr</i>te.threal</div>
+  <h2 id="mtH"></h2><p class="mtmsg" id="mtMsg"></p>
+  <div id="mtCd"></div>
+  <div class="mtlinks" id="mtLinks"></div></div>
+</div>
 <div id="app">
  <div class="mtop"><button class="mburger" id="navBtn" type="button" aria-label="Buka menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="logo" href="#beranda" aria-label="Ke beranda"><i>tr</i><span>te.threal</span></a><span class="mview" id="mView"></span></div><div class="navbg" id="navBg"></div>
  <aside class="side">
   <a class="logo" href="#beranda" title="Ke beranda" aria-label="Ke beranda" style="margin:4px 10px 10px"><i>tr</i><span>te.threal<small>content planner</small></span></a>
   <div class="brand wsw" id="wsWrap" style="margin-bottom:6px"><select id="wsSel" aria-label="Pilih workspace"></select><span class="wsdot" id="wsDot" hidden title="Ada notifikasi baru di workspace lain"></span></div>
   <div class="brand" style="display:flex;gap:6px;margin-bottom:6px"><select id="brandSel" aria-label="Pilih akun"></select><button class="chip" id="addBrand" aria-label="Tambah akun" title="Tambah akun" style="min-width:44px;min-height:44px">+</button></div>
-  <div class="ngrp" data-g="main"><button type="button" class="ngh" aria-expanded="true" aria-controls="ng-main"><span>Menu utama</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngb" id="ng-main"><button data-v="dashboard">Dashboard</button><button data-v="chat">Chat<b id="chatN" class="nbadge" hidden data-nt></b></button><button data-v="kalender">Kalender</button><button data-v="konten">Konten</button><button data-v="kanban">Kanban Board</button><button data-v="feed">Preview Feed</button><button data-v="idebank">Bank Ide</button><button data-v="template">Template</button><button data-v="poster">Poster Canva</button></div></div>
-  <div class="ngrp" data-g="insight"><button type="button" class="ngh" aria-expanded="true" aria-controls="ng-insight"><span>Insight</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngb" id="ng-insight"><button data-v="performa">Performa Konten</button><button data-v="live">Report Live</button><button data-v="igreport">Report Instagram</button><button data-v="ttreport">Report TikTok</button><button data-v="streport">Report Story</button><button data-v="bulanan">Report Bulanan</button></div></div>
-  <div class="ngrp" data-g="ads"><button type="button" class="ngh" aria-expanded="true" aria-controls="ng-ads"><span>Advertising</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngb" id="ng-ads"><button data-v="adreceipt">Receipt Iklan</button><button data-v="adreport">Report Ads</button><button data-v="adpromo">Paid Promote</button></div></div>
-  <div class="ngrp" data-g="other"><button type="button" class="ngh" aria-expanded="true" aria-controls="ng-other"><span>Lainnya</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngb" id="ng-other"><button data-v="tim">Tim & Workspace</button><button data-v="analytics">Data & Integrasi</button><button data-v="pengguna" id="navAdmin" hidden>Pengguna</button><button data-v="pengaturan">Pengaturan</button><button data-v="langganan">Langganan</button><button id="logout">Keluar</button></div></div>
-  <span class="note brand" id="sync" style="margin:auto 10px 0">Memuat data…</span>
+  <button type="button" class="btn nnew" id="sideNew"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Buat konten</span></button>
+  <div class="ngrp" data-g="home"><button type="button" class="ngh nmain" data-go="home" aria-expanded="false" aria-controls="ng-home"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><div class="ngb" id="ng-home" hidden><button data-v="dashboard">Beranda</button></div></div>
+  <div class="ngrp" data-g="jadwal"><button type="button" class="ngh nmain" data-go="jadwal" aria-expanded="false" aria-controls="ng-jadwal"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button><div class="ngb" id="ng-jadwal" hidden><button data-v="kalender">Kalender</button><button data-v="kanban">Kanban Board</button><button data-v="feed">Preview Feed</button></div></div>
+  <div class="ngrp" data-g="konten"><button type="button" class="ngh nmain" data-go="konten" aria-expanded="false" aria-controls="ng-konten"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Konten</span></button><div class="ngb" id="ng-konten" hidden><button data-v="konten">Daftar konten</button><button data-v="idebank">Bank Ide</button><button data-v="template">Template</button><button data-v="poster">Poster Canva</button></div></div>
+  <div class="ngrp" data-g="insight"><button type="button" class="ngh nmain" data-go="insight" aria-expanded="false" aria-controls="ng-insight"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insight &amp; report</span></button><div class="ngb" id="ng-insight" hidden><button data-v="performa">Performa Konten</button><button data-v="igreport">Report Instagram</button><button data-v="ttreport">Report TikTok</button><button data-v="streport">Report Story</button><button data-v="live">Report Live</button><button data-v="adreport">Report Ads</button><button data-v="adreceipt">Receipt Iklan</button><button data-v="adpromo">Paid Promote</button><button data-v="bulanan">Report Bulanan</button></div></div>
+  <div class="ngrp" data-g="tim"><button type="button" class="ngh nmain" data-go="tim" aria-expanded="false" aria-controls="ng-tim"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Tim &amp; chat</span><b id="chatNg" class="nbadge" hidden data-nt></b></button><div class="ngb" id="ng-tim" hidden><button data-v="chat">Chat<b id="chatN" class="nbadge" hidden data-nt></b></button><button data-v="tim">Tim &amp; Workspace</button></div></div>
+  <div class="nsp"></div>
+  <div class="ngrp" data-g="set"><button type="button" class="ngh nmain" data-go="set" aria-expanded="false" aria-controls="ng-set"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Pengaturan</span></button><div class="ngb" id="ng-set" hidden><button data-v="pengaturan">Pengaturan</button><button data-v="analytics">Data &amp; Integrasi</button><button data-v="langganan">Langganan</button><button data-v="pengguna" id="navAdmin" hidden>Pengguna</button><button id="logout">Keluar</button></div></div>
+  <span class="note brand" id="sync" style="margin:6px 10px 0">Memuat data…</span>
  </aside>
  <main class="main">
   <div class="mhead"><div><h1 id="hello">Halo</h1><span class="note" id="todayLbl"></span></div>
    <div class="sp"><div class="chips" id="pfFilter"></div><button class="btn" id="newBtn">+ Konten Baru</button><div class="bellw"><button class="bell" id="bellBtn" type="button" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false" aria-controls="bellPop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" class="nbadge" hidden data-nt></b></button>
     <div class="bellpop" id="bellPop" hidden role="dialog" aria-label="Notifikasi"><div class="bphead"><button class="bpx" id="bellX" type="button" aria-label="Tutup notifikasi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h3>Notifikasi</h3><button class="lnk" id="bellAll" type="button" style="margin-left:auto">Tandai semua dibaca</button></div><div class="bplist" id="bellList" data-nt></div>
      <div class="bppush"><label class="sndt"><input type="checkbox" id="sndOn"> <span>Bunyi notifikasi saat te.threal terbuka</span></label><span class="note" id="pushInfo" data-nt></span><div class="bpbtns"><button class="btn sm" id="pushOn" type="button">Aktifkan di perangkat ini</button><button class="btn ghost sm" id="pushTest" type="button" hidden>Kirim tes</button><button class="lnk" id="pushOff" type="button" hidden>Matikan di perangkat ini</button></div></div></div></div></div></div>
+  <div class="mtbar" id="mtBar" hidden></div>
+  <div class="subnav" id="subnav" hidden></div>
   <div class="panel" id="todayBox" hidden style="border-color:var(--red)"></div>
   <section id="v-dashboard">
-   <div class="kpis" id="kpis"></div>
+   <div class="dtop"><div class="panel dtoday" id="dToday"></div>
+    <div class="panel dmon"><div class="dmh"><h3 style="margin:0" id="dMonT">Bulan ini</h3><a href="#performa" class="lnk">Insight</a></div><div class="kpis" id="kpis"></div></div></div>
    <div class="panel" style="margin-top:18px"><div class="mhead" style="margin-bottom:12px"><h3 style="margin:0">Goal health</h3><button class="btn ghost sm sp" id="goalBtn">Atur target</button></div><div class="goal" id="goals"></div></div>
    <div class="row2" style="margin-top:18px">
     <div class="panel"><h3>Konten per platform</h3><div class="bars" id="bars1"></div></div>
@@ -1023,11 +1126,13 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
    <div class="panel" style="margin-top:18px"><h3>Aktivitas tim</h3><div id="tmAct"></div></div>
   </section>
   <section id="v-pengguna" hidden>
+   <div class="panel mtadm" id="mtAdm" style="margin-bottom:18px"></div>
    <div class="panel"><div class="mhead" style="margin-bottom:10px"><h3 style="margin:0">Pengguna</h3><span class="note sp" id="admMsg"></span></div>
     <div class="chips" id="admFilter" role="group" aria-label="Filter status" style="margin-bottom:12px" data-nt></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Daftar</th><th>Status</th><th>Disetujui</th><th>Paket</th><th>Aksi</th></tr></thead><tbody id="admBody"></tbody></table></div></div>
   </section>
  </main>
+ <nav class="bnav" id="bnav" aria-label="Menu utama"><button type="button" data-go="home"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><button type="button" data-go="jadwal"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button><button type="button" data-go="konten"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Konten</span></button><button type="button" data-go="insight"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insight</span></button><button type="button" data-go="tim"><svg class="nic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Tim</span><b id="chatNb" class="nbadge" hidden data-nt></b></button></nav><button type="button" class="bfab" id="bfab" aria-label="Buat konten"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 
 <dialog id="dlg"><form class="dlg" id="frm">
@@ -1074,7 +1179,7 @@ dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:aut
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612081800"></script>
+<script src="app.js?v=202612091100"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>

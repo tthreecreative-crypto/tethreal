@@ -26,7 +26,7 @@ const MONTHS_ID=[...MONTHS],DAYS_ID=[...DAYS];
 const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const LOC=()=>LANG==='en'?'en-US':'id-ID';
-const EN={
+const EN={'Belum ada jadwal. Klik "Buat konten".':'Nothing scheduled yet. Click "Create content".','Buat konten':'Create content','Beranda':'Home','Jadwal':'Schedule','Insight & report':'Insights & reports','Tim & chat':'Team & chat','Daftar konten':'Content list','Hari ini':'Today','Buka jadwal':'Open schedule','Bulan ini':'This month','Konten bulan ini':'Content this month','Insight':'Insights','Salin caption':'Copy caption','Sudah posting':'Posted','Terlambat':'Late','Dipublikasikan':'Published','Terjadwal':'Scheduled',
 // landing
 'Fitur':'Features','Cara kerja':'How it works','Masuk':'Sign in','Bukan sekedar konten, tapi':'Not just content, but a','cerita.':'story.',
 'Ruang kerja pribadi untuk merencanakan, menjadwalkan, dan merapikan setiap cerita sebelum tayang di Instagram, TikTok, sampai YouTube.':'A private workspace to plan, schedule, and polish every story before it goes live on Instagram, TikTok, and YouTube.',
@@ -61,7 +61,7 @@ const EN={
 'Server tidak terjangkau · memakai data di perangkat ini':'Server unreachable · using data on this device','Akun Saya':'My Account',
 // dashboard
 'Total konten':'Total posts','Dipublikasikan':'Published','Terjadwal':'Scheduled','Terlambat':'Overdue','Atur target':'Set goals','Konten per platform':'Posts per platform',
-'Akan datang':'Upcoming','Belum ada jadwal. Klik "+ Konten Baru".':'Nothing scheduled. Click "+ New Post".','Belum ada target. Klik "Atur target".':'No goals yet. Click "Set goals".',
+'Akan datang':'Upcoming','Belum ada jadwal. Klik "Buat konten".':'Nothing scheduled yet. Click "Create content".','Belum ada target. Klik "Atur target".':'No goals yet. Click "Set goals".',
 'Ini data contoh. Hapus kapan saja di menu Analytics & Data.':'This is sample data. Delete it anytime in Data & Integrations.','Sudah posting':'Posted','Salin caption':'Copy caption',
 'Followers':'Followers','Views bulan ini':'Views this month','Konten terbit bulan ini':'Posts published this month',
 // statuses & pillars
@@ -288,11 +288,11 @@ async function gate(){if(!sb){showLogin();bootDone();lmsg('config.js belum diisi
  if(!p||p.status!=='approved'){$('authBox').hidden=true;$('waitBox').hidden=false;$('waitT').textContent=p&&p.status==='rejected'?'Akses ditolak':'Menunggu persetujuan';
   $('waitP').textContent=p&&p.status==='rejected'?'Admin tidak menyetujui akun ini. Hubungi pemilik planner jika ini keliru.':'Akun '+me.email+' sudah terdaftar. Admin perlu menyetujuinya dulu sebelum Anda bisa masuk.';
   document.body.classList.remove('inapp');$('landing').hidden=true;$('site').hidden=false;lmsg('');bootDone();return}
- $('navAdmin').hidden=!p.is_admin;gated=true;setMember(true);await loadData();{const hh=location.hash.slice(1);if(!VIEWS.includes(hh)&&!HOME_H.includes(hh))location.hash='dashboard';else route();}bootDone();initGoogle();try{const wp=localStorage.getItem('tethreal-want-plan');if(wp){localStorage.removeItem('tethreal-want-plan');PLAN_PICK=wp;location.hash='langganan'}}catch(e){}try{ntStart();dmStart();renderHello()}catch(e){}}
+ $('navAdmin').hidden=!p.is_admin;gated=true;setMember(true);await loadData();{const hh=location.hash.slice(1);if(!VIEWS.includes(hh)&&!HOME_H.includes(hh))location.hash='dashboard';else route();}bootDone();initGoogle();try{const wp=localStorage.getItem('tethreal-want-plan');if(wp){localStorage.removeItem('tethreal-want-plan');PLAN_PICK=wp;location.hash='langganan'}}catch(e){}try{ntStart();dmStart();renderHello()}catch(e){}try{mtRender()}catch(e){}}
 /* Public pages: landing (#beranda) and the login card (#masuk / #daftar). */
 function showPublic(){const h=location.hash.slice(1);const auth=h==='masuk'||h==='daftar'||h==='lupa'||!$('waitBox').hidden||!$('fReset').hidden||RECOVERY;
  $('landing').hidden=auth;$('site').hidden=!auth;if(auth&&$('waitBox').hidden&&$('fReset').hidden){if(h==='lupa'){if($('fForgot').hidden)openForgot()}else showForm(h==='daftar'?'up':'in')}scrollHome(h)}
-function showLogin(){gated=false;setMember(false);document.body.classList.remove('inapp');$('authBox').hidden=false;$('waitBox').hidden=true;showPublic()}
+function showLogin(){gated=false;setMember(false);setTimeout(()=>{try{mtRender()}catch(e){}},0);document.body.classList.remove('inapp');$('authBox').hidden=false;$('waitBox').hidden=true;showPublic()}
 if(sb)sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&gated&&me&&ses&&ses.user&&ses.user.id===me.id)return;if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;try{sessionStorage.setItem('tt-recovery','1')}catch(e){}showRecovery();return}if(RECOVERY&&ev==='SIGNED_IN')return;if((ev==='SIGNED_IN'&&!noGate)||ev==='SIGNED_OUT')setTimeout(gate,0)});
 
 /* Admin: approve or reject accounts */
@@ -347,17 +347,26 @@ function render(){
  $('hello').textContent='Halo, '+(((profile&&profile.name)||'').trim().split(/\s+/)[0]||brand);if(typeof renderHello==='function')renderHello();if(view==='live')renderLive();if(view==='feed')renderFeed();if(view==='idebank')renderIdeas();if(view==='template')renderTpls();if(/^(ig|tt|st)report$/.test(view)){if(IGR&&IGR.brand!==brand&&!igDirty)IGR=null;if(!IGR)$('igEd').hidden=true;igList();renderIGPreview()}if(view==='bulanan'){renderMB();if(WS&&AR.ws!==WS.id&&!AR.busy&&!$('mbMail').hidden)arLoad()}renderMoUp();if(view==='performa')renderPerf();if(view==='analytics'&&typeof igaRender==='function')igaRender();if((view==='performa'||view==='analytics'||view==='feed'||view==='dashboard')&&typeof igaLoad==='function')igaLoad();try{if(view==='poster'&&CV.ws&&WS&&CV.ws!==WS.id)renderPoster()}catch(e){}
  const P=vis();
  const pub=P.filter(p=>p.st==='pub').length,jad=P.filter(p=>p.st==='jadwal').length,late=P.filter(p=>p.date<T&&p.st!=='pub');
- $('kpis').innerHTML=[['Total konten',P.length],['Dipublikasikan',pub],['Terjadwal',jad],['Terlambat',late.length]].map((k,i)=>`<div class="kpi"><small>${k[0]}</small><b style="${i===3&&k[1]?'color:var(--red)':''}">${k[1]}</b></div>`).join('')+(S.sample?'<p class="note" style="grid-column:1/-1;margin:0">Ini data contoh. Hapus kapan saja di menu Analytics & Data.</p>':'');
- // today
- const tod=P.filter(p=>p.date===T&&p.st!=='pub').sort((a,b)=>a.time.localeCompare(b.time));
- const box=$('todayBox');box.hidden=!(tod.length||late.length);
- box.innerHTML=`<h3 style="margin-bottom:4px">Hari ini: ${tod.length} konten harus tayang${late.length?` · <span style="color:var(--red)">${late.length} terlambat</span>`:''}</h3>`+[...late.slice(0,3),...tod].map(p=>`<div class="today">${pfBadges(p)}<div class="t"><strong>${esc(p.title)}</strong><small class="note" style="display:block">${p.date<T?'Terlambat sejak '+fmtD(p.date):'Jam '+p.time} · ${stOf(p.st)[1]}</small></div><button class="btn ghost sm" data-copy="${esc(p.id)}">Salin caption</button><button class="btn sm" data-done="${esc(p.id)}">Sudah posting</button></div>`).join('');
+ const MO=T.slice(0,7),PM=P.filter(p=>(p.date||'').slice(0,7)===MO);
+ $('dMonT').textContent=MONTHS[today.getMonth()];
+ $('kpis').innerHTML=[['Konten bulan ini',PM.length],['Dipublikasikan',PM.filter(p=>p.st==='pub').length],['Terjadwal',PM.filter(p=>p.st==='jadwal').length],['Terlambat',late.length]].map((k,i)=>`<div class="kpi"><small>${k[0]}</small><b style="${i===3&&k[1]?'color:var(--red)':''}">${k[1]}</b></div>`).join('')+(S.sample?'<p class="note" style="grid-column:1/-1;margin:0">Ini data contoh. Hapus kapan saja di menu Analytics & Data.</p>':'');
+ // hari ini
+ const tod=P.filter(p=>p.date===T&&p.st!=='pub').sort((a,b)=>(a.time||'').localeCompare(b.time||'')),todDone=P.filter(p=>p.date===T&&p.st==='pub');
+ $('todayBox').hidden=true;
+ const E=LANG==='en',nowM=new Date().getHours()*60+new Date().getMinutes(),rel=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');if(!m)return '';const d=(+m[1])*60+(+m[2])-nowM;return d<=0?(E?'Time to post':'Waktunya posting'):d<60?(E?'in '+d+' min':d+' menit lagi'):(E?'in '+Math.round(d/60)+' h':Math.round(d/60)+' jam lagi')};
+ const acts=p=>`<div class="ac"><button class="btn ghost sm" data-copy="${esc(p.id)}">Salin caption</button><button class="btn sm" data-done="${esc(p.id)}">Sudah posting</button></div>`;
+ const rows=[...late.slice(0,5).map(p=>`<div class="drow"><div class="tm"><span class="ic" style="background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="tx clk" data-id="${esc(p.id)}"><strong>${esc(p.title)}</strong><small>${E?'Late since':'Terlambat sejak'} ${fmtD(p.date)} · ${esc(stOf(p.st)[1])}</small></div>${acts(p)}</div>`),
+  ...tod.map(p=>{const r=rel(p.time);return `<div class="drow"><div class="tm"><b>${esc(p.time||'')}</b><small style="color:${p.st==='jadwal'?'var(--blue)':'var(--warn)'}">${p.st==='jadwal'?esc(r):(E?'Not ready':'Belum siap')}</small></div><div class="tx clk" data-id="${esc(p.id)}"><strong>${esc(p.title)}</strong><small>${esc(stOf(p.st)[1])}${p.pfs&&p.pfs.length?'':''}</small></div>${acts(p)}</div>`}),
+  ...todDone.map(p=>`<div class="drow done"><div class="tm"><b>${esc(p.time||'')}</b><small style="color:var(--ok)">${E?'Live':'Tayang'}</small></div><div class="tx clk" data-id="${esc(p.id)}"><strong>${esc(p.title)}</strong><small>${E?'Published':'Sudah dipublikasikan'}</small></div></div>`)];
+ const nW=late.length,nT=tod.length;
+ $('dToday').innerHTML=`<div class="dth"><h3>Hari ini</h3><a href="#kalender" class="lnk">Buka jadwal</a></div>`+(rows.length?rows.join(''):`<div class="dempty">${E?'Nothing has to go live today.':'Tidak ada yang harus tayang hari ini.'} <a href="#" class="lnk" data-dnew data-nt>${E?'Create content':'Buat konten baru'}</a></div>`);
+ $('todayLbl').textContent=view==='dashboard'?(nW||nT?(nW?nW+(E?' late post'+(nW>1?'s':''):' konten terlambat')+(nT?(E?' and ':' dan '):''):'')+(nT?nT+(E?(nT>1?' posts':' post')+' going live today':' konten lagi tayang hari ini'):'')+'.':(E?'All clear today.':'Semua aman hari ini.')):DAYS[today.getDay()]+', '+today.getDate()+' '+MONTHS[today.getMonth()]+' '+today.getFullYear();
  // goals
  const G=S.goals[brand]||[];
  $('goals').innerHTML=G.length?G.map(g=>{const p=g.target>0?Math.min(100,Math.round(g.cur/g.target*100)):0,c=p>=100?'var(--ok)':p>=60?'var(--warn)':'var(--red)';return `<div class="kpi" style="background:var(--bg2)"><div style="display:flex;gap:8px;align-items:center">${pfBadge(g.pf)}<strong>${esc(g.name)}</strong></div><b>${p}%</b><div class="meter"><i style="width:${p}%;background:${c}"></i></div><small>${g.cur.toLocaleString(LOC())} / ${g.target.toLocaleString(LOC())}</small></div>`}).join(''):'<div class="empty">Belum ada target. Klik "Atur target".</div>';
  bars('bars1',Object.keys(PF).filter(k=>filt.has(k)).map(k=>[PF[k][0],P.filter(p=>hasPf(p,k)).length,PF[k][2]]));
  const up=P.filter(p=>p.date>=T&&p.st!=='pub').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,6);
- $('upcoming').innerHTML=up.length?up.map(p=>`<div class="up" data-id="${esc(p.id)}">${pfBadges(p)}<div class="t"><strong>${esc(p.title)}</strong><small>${fmtD(p.date)} · ${p.time}</small></div>${stPill(p.st)}</div>`).join(''):'<div class="empty">Belum ada jadwal. Klik "+ Konten Baru".</div>';
+ $('upcoming').innerHTML=up.length?up.map(p=>`<div class="up" data-id="${esc(p.id)}">${pfBadges(p)}<div class="t"><strong>${esc(p.title)}</strong><small>${fmtD(p.date)} · ${p.time}</small></div>${stPill(p.st)}</div>`).join(''):'<div class="empty">Belum ada jadwal. Klik "Buat konten".</div>';
  // calendar
  $('mLbl').textContent=MONTHS[cm.getMonth()]+' '+cm.getFullYear();
  const start=new Date(cm);start.setDate(1-cm.getDay());let h=DAYS.map(d=>`<div class="dh">${d}</div>`).join('');
@@ -429,6 +438,7 @@ $('app').addEventListener('click',async e=>{
  const cp=e.target.closest('[data-copy]');if(cp){const p=posts().find(x=>x.id===cp.dataset.copy);if(!p)return;if(!p.cap){toast('Caption masih kosong. Buka konten untuk menulis.');openDlg(p);return}try{await navigator.clipboard.writeText(p.cap);toast('Caption tersalin, tinggal tempel di aplikasi')}catch(x){openDlg(p);toast('Salin caption dari kotak ini')}return}
  const dn=e.target.closest('[data-done]');if(dn){const p=posts().find(x=>x.id===dn.dataset.done);if(p){p.st='pub';afterChange(p);render();toast('Mantap! Ditandai sudah terbit')}return}
  if(e.target.closest('dialog'))return;
+ if(e.target.closest('[data-dnew]')){e.preventDefault();openDlg(null);return}
  const it=e.target.closest('[data-id]');if(it){e.stopPropagation();const p=posts().find(x=>x.id===it.dataset.id);if(p)openDlg(p);return}
  const day=e.target.closest('.day');if(day)openDlg(null,day.dataset.date)});
 /* goals */
@@ -682,7 +692,7 @@ function setMember(on){document.body.classList.toggle('member',!!on)}
 function scrollHome(h){setTimeout(()=>{const el=HOME_H.includes(h)&&h!=='beranda'?$(h):null;if(el)el.scrollIntoView({behavior:'smooth'});else window.scrollTo(0,0)},0)}
 function showHomeMember(h){document.body.classList.remove('inapp');$('site').hidden=true;$('landing').hidden=false;scrollHome(h)}
 function refreshLangViews(){$('todayLbl').textContent=DAYS[today.getDay()]+', '+today.getDate()+' '+MONTHS[today.getMonth()]+' '+today.getFullYear();
- if(typeof drawWeek==='function')drawWeek();setTimeout(()=>{if(typeof updMView==='function')updMView()},0);if(gated){render();renderG();if(view==='pengguna')loadUsers();if(view==='tim')renderActivity();if(/^(ig|tt|st)report$/.test(view))renderIG();if(view==='bulanan')renderMB();if(view==='performa')renderPerf()}}
+ if(typeof drawWeek==='function')drawWeek();setTimeout(()=>{if(typeof updMView==='function')updMView()},0);if(gated){render();renderG();if(view==='pengguna'){loadUsers();try{mtAdmRender()}catch(e){}}if(view==='tim')renderActivity();if(/^(ig|tt|st)report$/.test(view))renderIG();if(view==='bulanan')renderMB();if(view==='performa')renderPerf()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang,{remote:true});return}
  if(e.target.closest('.langT'))setLang(LANG==='en'?'id':'en',{remote:true})});
 const smsg=(id,t,k)=>{const m=$(id);m.textContent=t||'';m.className='lmsg'+(k?' '+k:'')};
@@ -2150,7 +2160,7 @@ const chatLastRead=()=>{try{return +localStorage.getItem(chatKey())||0}catch(e){
 const viewingChat=()=>view==='chat'&&document.visibilityState==='visible';
 function chatUnread(){const lr=chatLastRead();return CH.list.filter(m=>m.id>lr&&m.user_id!==(me&&me.id)).length}
 const dmUnreadTotal=()=>DM.threads.reduce((a,t)=>a+(+t.unread||0),0);
-function chatBadge(){const team=viewingChat()&&CUR.t==='team'?0:chatUnread();const n=team+dmUnreadTotal()+grpUnreadTotal();const b=$('chatN');if(!b)return;b.hidden=!n;b.textContent=n?(n>99?'99+':String(n)):''}
+function chatBadge(){const team=viewingChat()&&CUR.t==='team'?0:chatUnread();const n=team+dmUnreadTotal()+grpUnreadTotal();const t=n?(n>99?'99+':String(n)):'';['chatN','chatNg','chatNb'].forEach(id=>{const b=$(id);if(b){b.hidden=!n;b.textContent=t}})}
 function chatMarkRead(){if(CUR.t==='team'){const max=CH.list.reduce((a,m)=>Math.max(a,m.id),0);if(max){try{localStorage.setItem(chatKey(),String(max))}catch(e){}}
   const ids=NT.list.filter(n=>((n.kind==='chat'||n.kind==='mention')||(n.kind==='unreplied'&&n.ref==='t:'+(WS&&WS.id)))&&!n.read_at&&WS&&n.workspace_id===WS.id).map(n=>n.id);if(ids.length)ntRead(ids);
   if(WS&&sb&&max){const mine=TR.list.find(x=>x.user_id===(me&&me.id));if(!mine||+mine.read_id<max){if(mine)mine.read_id=max;clearTimeout(chatMarkRead.t);const ws=WS.id;chatMarkRead.t=setTimeout(()=>sb.rpc('team_mark_read',{p_ws:ws}).then(()=>{},()=>{}),400)}}}
@@ -3019,16 +3029,91 @@ VIEWS.push('pengguna');
 let lastCm='';
 const route=()=>{if(!gated){document.body.classList.remove('inapp');showPublic();return}let h=location.hash.slice(1);if(HOME_H.includes(h)){showHomeMember(h);return}if(!VIEWS.includes(h)||(h==='pengguna'&&!(profile&&profile.is_admin)))h='dashboard';
  document.body.classList.add('inapp');view=h;document.body.classList.toggle('vchat',h==='chat');document.querySelectorAll('.side [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===h));navGroups();navSet(false);setTimeout(updMView,0);const LOCKED=typeof VIEW_MIN!=='undefined'&&VIEW_MIN[h]&&viewRank(h)<VIEW_MIN[h];VIEWS.forEach(v=>{const el=$('v-'+v);if(el)el.hidden=LOCKED||v!==h});if((h==='ttreport'||h==='streport')&&!LOCKED)$('v-igreport').hidden=false;$('v-locked').hidden=!LOCKED;if(LOCKED){showLocked(h);$('pfFilter').hidden=$('newBtn').hidden=true;lastRV=h;return}$('pfFilter').hidden=$('newBtn').hidden=h==='live'||h==='pengguna'||h==='pengaturan'||h==='tim'||h==='feed'||h==='idebank'||h==='template'||h==='igreport'||h==='ttreport'||h==='streport'||h==='bulanan'||h==='performa'||h==='chat'||h==='langganan'||h==='adreceipt'||h==='adreport'||h==='adpromo';
- render();renderG();window.scrollTo(0,0);if(h==='pengguna')loadUsers();if(h==='pengaturan')renderSettings(lastRV!=='pengaturan');if(h==='tim'&&lastRV!=='tim')renderTeam();if(/^(ig|tt|st)report$/.test(h)){const np=h==='ttreport'?'tt':h==='streport'?'st':'ig';if(np!==RP||lastRV!==h){RP=np;renderIG()}}if(h==='bulanan'&&lastRV!=='bulanan'){if(MB&&!MB.id&&!mbDirty)MB=null;renderMB();if(!$('mbMail').hidden)arLoad()}if(h==='performa')renderPerf();if(h==='poster'&&lastRV!=='poster')renderPoster();if(h==='chat')chatEnter();if(h==='adreceipt'&&lastRV!=='adreceipt')renderRC();if(h==='adreport'&&lastRV!=='adreport')renderAX();if(h==='adpromo'&&lastRV!=='adpromo')renderPP();chatBadge();if(h==='langganan')renderSub();lastRV=h;if(h==='kalender'&&lastCm!==iso(cm)){lastCm=iso(cm);loadGEvents()}};
+ render();renderG();window.scrollTo(0,0);if(h==='pengguna'){loadUsers();try{mtAdmRender()}catch(e){}}if(h==='pengaturan')renderSettings(lastRV!=='pengaturan');if(h==='tim'&&lastRV!=='tim')renderTeam();if(/^(ig|tt|st)report$/.test(h)){const np=h==='ttreport'?'tt':h==='streport'?'st':'ig';if(np!==RP||lastRV!==h){RP=np;renderIG()}}if(h==='bulanan'&&lastRV!=='bulanan'){if(MB&&!MB.id&&!mbDirty)MB=null;renderMB();if(!$('mbMail').hidden)arLoad()}if(h==='performa')renderPerf();if(h==='poster'&&lastRV!=='poster')renderPoster();if(h==='chat')chatEnter();if(h==='adreceipt'&&lastRV!=='adreceipt')renderRC();if(h==='adreport'&&lastRV!=='adreport')renderAX();if(h==='adpromo'&&lastRV!=='adpromo')renderPP();chatBadge();if(h==='langganan')renderSub();lastRV=h;if(h==='kalender'&&lastCm!==iso(cm)){lastCm=iso(cm);loadGEvents()}};
 window.addEventListener('hashchange',route);
 /* Sidebar: grup menu bisa dibuka-tutup (dropdown) */
-let NAVG={main:1};try{const v=JSON.parse(localStorage.getItem('tt-navg')||'null');if(v&&typeof v==='object')NAVG=v}catch(e){}
-function navGroups(){document.querySelectorAll('.side .ngrp').forEach(g=>{const k=g.dataset.g;const act=!!g.querySelector('.ngb [data-v].on');const open=!!NAVG[k]||act;const h=g.querySelector('.ngh'),b=g.querySelector('.ngb');h.setAttribute('aria-expanded',String(open));b.hidden=!open})}
-document.querySelectorAll('.side .ngh').forEach(h=>h.addEventListener('click',()=>{const g=h.closest('.ngrp'),k=g.dataset.g;const open=h.getAttribute('aria-expanded')!=='true';if(!open&&g.querySelector('.ngb [data-v].on')){NAVG[k]=0}else NAVG[k]=open?1:0;try{localStorage.setItem('tt-navg',JSON.stringify(NAVG))}catch(e){}
- h.setAttribute('aria-expanded',String(open));g.querySelector('.ngb').hidden=!open}));
+let NAVG={};try{const v=JSON.parse(localStorage.getItem('tt-navl')||'null');if(v&&typeof v==='object')NAVG=v}catch(e){}
+const navGrpOf=v=>{const b=document.querySelector('.side .ngb [data-v="'+v+'"]');return b?b.closest('.ngrp').dataset.g:''};
+const navViews=g=>[...document.querySelectorAll('.side .ngrp[data-g="'+g+'"] .ngb [data-v]')].filter(b=>!b.hidden);
+const navLbl=b=>[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+function navGroups(){const cur=typeof view!=='undefined'?view:'';const cg=navGrpOf(cur);
+ document.querySelectorAll('.side .ngrp').forEach(g=>{const k=g.dataset.g,act=k===cg,vs=navViews(k);g.classList.toggle('nact',act);g.classList.toggle('single',vs.length<2);const h=g.querySelector('.ngh'),b=g.querySelector('.ngb');h.setAttribute('aria-expanded',String(act&&vs.length>1));b.hidden=!act;if(act)h.setAttribute('aria-current','page');else h.removeAttribute('aria-current')});
+ document.querySelectorAll('#bnav [data-go]').forEach(b=>{const on=b.dataset.go===cg;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(cg&&cur){NAVG[cg]=cur;try{localStorage.setItem('tt-navl',JSON.stringify(NAVG))}catch(e){}}
+ const sn=$('subnav');if(sn){const vs=cg&&cg!=='set'?navViews(cg):[];sn.hidden=vs.length<2;sn.innerHTML=vs.length<2?'':vs.map(b=>'<button type="button" data-sv="'+b.dataset.v+'"'+(b.dataset.v===cur?' class="on" aria-current="page"':'')+'>'+esc(navLbl(b))+'</button>').join('');const on=sn.querySelector('.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}}
+const navGo=g=>{const vs=navViews(g);if(!vs.length)return;const last=NAVG[g];const t=vs.find(b=>b.dataset.v===last)||vs[0];if(location.hash==='#'+t.dataset.v){navGroups();navSet(false)}else location.hash=t.dataset.v};
+document.querySelectorAll('[data-go]').forEach(h=>h.addEventListener('click',()=>navGo(h.dataset.go)));
+$('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)location.hash=b.dataset.sv});
+const navNew=()=>{if(typeof view!=='undefined'&&view!=='dashboard'&&view!=='kalender'&&view!=='konten'&&view!=='kanban')location.hash='konten';setTimeout(()=>openDlg(null),0)};
+$('sideNew').addEventListener('click',()=>{navSet(false);navNew()});$('bfab').addEventListener('click',navNew);
 $('prevM').addEventListener('click',()=>{lastCm=iso(cm);loadGEvents()});$('nextM').addEventListener('click',()=>{lastCm=iso(cm);loadGEvents()});
 function drawWeek(){const wk=$('lgWeek');if(wk){const d0=new Date(today);d0.setDate(today.getDate()-today.getDay());const cols=['#d62976','#111111','#e62117','#1877f2'];
  wk.innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(d0);d.setDate(d0.getDate()+i);const on=iso(d)===T;return `<div class="d${on?' on':''}">${DAYS[d.getDay()]}<b>${d.getDate()}</b>${i%2===0||on?`<s style="background:${on?'#fff':cols[i%4]}"></s>`:''}</div>`}).join('')}}
+/* Maintenance mode: admin can lock the app now or on a schedule; users see a countdown. */
+let MT=null,MT_PREV=false,MT_SKIP=false,MT_T=null,MT_DG={},MT_LAST='';
+const mtAdmin=()=>!!(profile&&profile.is_admin);
+function mtState(){if(!MT||!MT.is_on)return 'off';const n=Date.now(),s=MT.starts_at?Date.parse(MT.starts_at):0,e=MT.ends_at?Date.parse(MT.ends_at):Infinity;if(n>=e)return 'off';return n<s?'soon':'on'}
+const mtWhen=t=>new Date(t).toLocaleString(LOC(),{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const mtLeft=ms=>{const E=LANG==='en';ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;return d?(E?d+'d '+h+'h':d+' hari '+h+' jam'):h?(E?h+'h '+m+'m':h+' jam '+m+' menit'):(E?Math.max(1,m)+' min':Math.max(1,m)+' menit')};
+async function mtLoad(){if(!sb)return;try{const {data,error}=await sb.from('app_maintenance').select('*').eq('id',1).maybeSingle();if(!error&&data&&!MT_PREV){MT=data;mtRender();if(typeof view!=='undefined'&&view==='pengguna'&&!mtAdmDirty)mtAdmRender()}}catch(e){}}
+function mtDigits(el,key,val){let b=MT_DG[key];if(!b||!el.contains(b.el)){b=MT_DG[key]={el:null,v:''}}
+ if(!b.el){b.el=el}
+ const str=String(val).padStart(2,'0');const cells=el.querySelectorAll('.dg');if(cells.length!==str.length){el.innerHTML=[...str].map(c=>`<span class="dg"><span>${c}</span></span>`).join('');b.v=str;return}
+ [...str].forEach((c,i)=>{if(b.v[i]===c)return;const cell=cells[i];const old=cell.querySelector('span:not(.out)');if(old){old.className='out';setTimeout(()=>old.remove(),520)}const n=document.createElement('span');n.className='in';n.textContent=c;cell.appendChild(n)});b.v=str}
+function mtRender(){const st=mtState(),E=LANG==='en',adm=mtAdmin();
+ const landing=$('landing')&&!$('landing').hidden;
+ const show=MT_PREV||(st==='on'&&!adm&&!landing&&(gated||!MT_SKIP));
+ const ov=$('mtOv');const was=!ov.hidden;ov.hidden=!show;document.body.classList.toggle('mtlock',show);
+ if(show){const sig=[MT.message,MT.ends_at,LANG,gated].join('|');if(!was||sig!==MT_LAST){MT_LAST=sig;MT_DG={};
+   $('mtH').textContent=E?'We are upgrading te.threal':'te.threal lagi di-upgrade';
+   $('mtMsg').textContent=(MT.message||'').trim()||(E?'We are making things faster and better. Your data is safe, hang tight.':'Kami sedang merapikan dan mempercepat aplikasi. Data kamu aman, tunggu sebentar ya.');
+   $('mtCd').innerHTML=MT.ends_at?`<div class="mtcd" role="timer" aria-live="off">${[['d',E?'Days':'Hari'],['h',E?'Hours':'Jam'],['m',E?'Minutes':'Menit'],['s',E?'Seconds':'Detik']].map((u,i)=>`${i?'<span class="mtsep" data-u="'+u[0]+'s">:</span>':''}<div class="mtu" data-u="${u[0]}"><div class="mtd" id="mtD${u[0]}"></div><small>${u[1]}</small></div>`).join('')}</div><div class="mtbar2"><i id="mtProg"></i></div><p class="mtwhen">${E?'Back around':'Kembali sekitar'} ${esc(mtWhen(MT.ends_at))}</p>`:`<div class="mtwait" aria-hidden="true"><i></i><i></i><i></i></div><p class="mtwhen">${E?'We will be back as soon as possible.':'Kami kembali secepatnya.'}</p>`;
+   $('mtLinks').innerHTML=MT_PREV?'':gated?`<button type="button" data-mt="out">${E?'Sign out':'Keluar'}</button>`:`<button type="button" data-mt="adm">${E?'Admin sign in':'Masuk sebagai admin'}</button>`}
+  mtTick()}
+ const bar=$('mtBar');if(bar){let h='';
+  if(gated&&st==='on'&&adm)h=`<span class="mtdt"></span><span>${E?'Maintenance is on. Other users see the maintenance screen':'Mode maintenance aktif. Pengguna lain melihat layar maintenance'}${MT.ends_at?(E?' until ':' sampai ')+esc(mtWhen(MT.ends_at)):''}.</span><a href="#pengguna" class="lnk">${E?'Manage':'Atur'}</a>`;
+  else if(gated&&st==='soon'){const s=Date.parse(MT.starts_at);if(adm||s-Date.now()<864e5*2)h=`<span class="mtdt"></span><span>${E?'Scheduled maintenance':'Maintenance terjadwal'} ${esc(mtWhen(MT.starts_at))} (${E?'in':'dalam'} ${mtLeft(s-Date.now())}). ${E?'Save your work before then.':'Simpan pekerjaanmu sebelum itu.'}</span>${adm?`<a href="#pengguna" class="lnk">${E?'Manage':'Atur'}</a>`:''}`}
+  bar.hidden=!h;bar.className='mtbar'+(st==='on'?' on':'');if(bar.dataset.h!==h){bar.innerHTML=h;bar.dataset.h=h}}
+ clearTimeout(MT_T);if(st!=='off'||show)MT_T=setTimeout(()=>{if(show)mtTick();mtRender()},show?1000:30000)}
+function mtTick(){if(!MT||!MT.ends_at)return;const e=Date.parse(MT.ends_at),left=Math.max(0,e-Date.now());const sec=Math.floor(left/1000);
+ const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60,s=sec%60;
+ const dEl=$('mtDd');if(!dEl)return;const dU=dEl.closest('.mtu'),dS=$('mtCd').querySelector('[data-u="hs"]');dU.hidden=!d;if(dS)dS.hidden=!d;
+ if(d)mtDigits(dEl,'d',d);mtDigits($('mtDh'),'h',h);mtDigits($('mtDm'),'m',m);mtDigits($('mtDs'),'s',s);
+ const st=MT.starts_at?Date.parse(MT.starts_at):Date.parse(MT.updated_at);const tot=Math.max(1,e-st);const pr=$('mtProg');if(pr)pr.style.width=Math.min(100,Math.max(2,(1-left/tot)*100)).toFixed(2)+'%';
+ if(left<=0&&!mtTick.busy){mtTick.busy=true;$('mtCd').innerHTML=`<div class="mtdone">${LANG==='en'?'Done! Opening te.threal…':'Selesai! Membuka te.threal…'}</div>`;setTimeout(async()=>{await mtLoad();mtTick.busy=false;if(mtState()==='off'&&gated)route()},1800)}}
+$('mtLinks').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;if(b.dataset.mt==='out'){const lo=$('logout');if(lo)lo.click()}else{MT_SKIP=true;mtRender();location.hash='masuk'}});
+/* Admin panel */
+let mtAdmDirty=false,MTA={mode:'now'};
+const mtLocal=t=>{if(!t)return '';const d=new Date(t);const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
+function mtAdmRender(){const box=$('mtAdm');if(!box)return;if(!mtAdmin()){box.hidden=true;return}box.hidden=false;const E=LANG==='en',st=mtState();
+ const stl=st==='on'?(E?'On now':'Sedang aktif')+(MT.ends_at?(E?' · ends ':' · selesai ')+mtWhen(MT.ends_at):(E?' · until turned off':' · sampai dimatikan')):st==='soon'?(E?'Scheduled ':'Terjadwal ')+mtWhen(MT.starts_at)+(MT.ends_at?' → '+mtWhen(MT.ends_at):''):(E?'Off · app is open for everyone':'Mati · aplikasi bisa dipakai semua orang');
+ box.innerHTML=`<div class="mhead" style="margin-bottom:6px"><h3 style="margin:0">${E?'Maintenance mode':'Mode maintenance'}</h3><span class="mtst ${st}" data-nt><i></i>${esc(stl)}</span></div>
+ <p class="note" style="margin:0">${E?'While it is on, every user except admins sees a countdown screen and cannot use the app.':'Selama aktif, semua pengguna selain admin melihat layar countdown dan belum bisa memakai aplikasi.'}</p>
+ <div class="mtmode chips" role="group"><button type="button" class="chip${MTA.mode==='now'?' on':''}" data-mtm="now">${E?'Turn on now':'Nyalakan sekarang'}</button><button type="button" class="chip${MTA.mode==='plan'?' on':''}" data-mtm="plan">${E?'Schedule':'Jadwalkan'}</button></div>
+ <div class="mtg">${MTA.mode==='now'?`<label>${E?'Duration':'Lama maintenance'}<select id="mtDur"><option value="0">${E?'Until I turn it off':'Sampai dimatikan manual'}</option><option value="15">15 ${E?'minutes':'menit'}</option><option value="30">30 ${E?'minutes':'menit'}</option><option value="60" selected>1 ${E?'hour':'jam'}</option><option value="120">2 ${E?'hours':'jam'}</option><option value="240">4 ${E?'hours':'jam'}</option><option value="c">${E?'Pick end time':'Pilih jam selesai'}</option></select></label><label id="mtEndW" hidden>${E?'Ends at':'Selesai'}<input type="datetime-local" id="mtEnd"></label>`
+  :`<label>${E?'Starts at':'Mulai'}<input type="datetime-local" id="mtS" value="${st==='soon'?mtLocal(MT.starts_at):''}"></label><label>${E?'Ends at (optional)':'Selesai (boleh kosong)'}<input type="datetime-local" id="mtE" value="${st==='soon'&&MT.ends_at?mtLocal(MT.ends_at):''}"></label>`}</div>
+ <label style="display:block;margin-top:12px">${E?'Message for users (optional)':'Pesan untuk pengguna (boleh kosong)'}<textarea id="mtMsgIn" maxlength="300" placeholder="${E?'We are making things faster and better. Your data is safe, hang tight.':'Kami sedang merapikan dan mempercepat aplikasi. Data kamu aman, tunggu sebentar ya.'}">${esc(MT&&MT.message||'')}</textarea></label>
+ <div class="mtbtns"><button type="button" class="btn" data-mta="save">${MTA.mode==='now'?(st==='on'?(E?'Update':'Perbarui'):(E?'Turn on maintenance':'Nyalakan maintenance')):(E?'Save schedule':'Simpan jadwal')}</button>${st!=='off'?`<button type="button" class="btn ghost" data-mta="off" style="color:var(--red)">${E?'Turn off now':'Matikan sekarang'}</button>`:''}<button type="button" class="btn ghost" data-mta="prev">${E?'Preview screen':'Lihat tampilan'}</button></div>
+ <p class="note" id="mtAMsg" style="margin:8px 0 0" data-nt></p>`;mtAdmDirty=false}
+$('mtAdm').addEventListener('input',()=>{mtAdmDirty=true});
+$('mtAdm').addEventListener('change',e=>{if(e.target.id==='mtDur')$('mtEndW').hidden=e.target.value!=='c'});
+$('mtAdm').addEventListener('click',async e=>{const m=e.target.closest('[data-mtm]');if(m){MTA.mode=m.dataset.mtm;mtAdmRender();return}
+ const b=e.target.closest('[data-mta]');if(!b)return;const E=LANG==='en',msgEl=$('mtAMsg'),a=b.dataset.mta;
+ if(a==='prev'){const keep=MT;MT={...(MT||{}),is_on:true,starts_at:null,ends_at:new Date(Date.now()+3725e3).toISOString(),updated_at:new Date().toISOString(),message:($('mtMsgIn').value||'').trim()};const ov=$('mtOv');MT_LAST='';MT_PREV=true;mtRender();
+  const close=()=>{MT=keep;MT_PREV=false;ov.hidden=true;document.body.classList.remove('mtlock');MT_LAST='';removeEventListener('keydown',kd);ov.removeEventListener('click',close);mtRender()};const kd=ev=>{if(ev.key==='Escape')close()};setTimeout(()=>{addEventListener('keydown',kd);ov.addEventListener('click',close)},50);toast(E?'Preview. Click anywhere or press Esc to close.':'Ini cuma pratinjau. Klik di mana saja atau tekan Esc untuk menutup.');return}
+ let row;const msg=($('mtMsgIn').value||'').trim()||null;
+ if(a==='off')row={is_on:false};
+ else if(MTA.mode==='now'){const v=$('mtDur').value;let end=null;if(v==='c'){const x=$('mtEnd').value;if(!x){msgEl.textContent=E?'Pick the end time first.':'Pilih jam selesai dulu.';return}end=new Date(x);if(end<=new Date()){msgEl.textContent=E?'End time must be in the future.':'Jam selesai harus nanti, bukan yang sudah lewat.';return}}else if(+v)end=new Date(Date.now()+(+v)*6e4);
+  if(mtState()!=='on'&&!confirm(E?'Turn on maintenance now? Every user except admins will be locked out right away.':'Nyalakan maintenance sekarang? Semua pengguna selain admin langsung tidak bisa memakai aplikasi.'))return;
+  row={is_on:true,starts_at:null,ends_at:end?end.toISOString():null,message:msg}}
+ else{const sv=$('mtS').value,ev=$('mtE').value;if(!sv){msgEl.textContent=E?'Pick the start time.':'Pilih waktu mulai.';return}const s=new Date(sv),en=ev?new Date(ev):null;if(s<=new Date()){msgEl.textContent=E?'Start time must be in the future. Use "Turn on now" to start right away.':'Waktu mulai harus nanti. Pakai "Nyalakan sekarang" kalau mau langsung.';return}if(en&&en<=s){msgEl.textContent=E?'End time must be after the start.':'Waktu selesai harus setelah waktu mulai.';return}
+  row={is_on:true,starts_at:s.toISOString(),ends_at:en?en.toISOString():null,message:msg}}
+ b.disabled=true;msgEl.textContent=E?'Saving…':'Menyimpan…';row.updated_at=new Date().toISOString();row.updated_by=me.id;
+ const {error}=await sb.from('app_maintenance').update(row).eq('id',1);b.disabled=false;
+ if(error){msgEl.textContent=E?'Could not save. Make sure your account is an admin.':'Gagal menyimpan. Pastikan akunmu admin.';return}
+ toast(a==='off'?(E?'Maintenance turned off':'Maintenance dimatikan'):row.starts_at?(E?'Maintenance scheduled':'Maintenance dijadwalkan'):(E?'Maintenance is on':'Maintenance menyala'));mtAdmDirty=false;await mtLoad();mtAdmRender()});
+setInterval(mtLoad,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mtLoad()});addEventListener('hashchange',()=>setTimeout(mtRender,0));
+mtLoad();
 setLang(LANG);
 gate();
 
