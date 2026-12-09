@@ -3577,7 +3577,7 @@ async function callPeer(uid,offerer){const ice=await callIceServers();if(!CALL||
  const P={pc,uid,stream:new MediaStream(),queue:[],remoteSet:false,cam:CALL.row.video,mic:true};CALL.pcs.set(uid,P);
  pc.onicecandidate=e=>{if(e.candidate)callSend({t:'ice',to:uid,c:e.candidate.toJSON()})};
  pc.ontrack=e=>{if(!P.stream.getTracks().includes(e.track))P.stream.addTrack(e.track);e.track.onunmute=()=>callUI();e.track.onmute=()=>callUI();callUI()};
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){if(CALL&&CALL.state!=='live'){CALL.state='live';CALL.t0=CALL.t0||Date.now();callTick()}if(CALL&&!CALL.ping){const cid=CALL.id;const pg=()=>sb.rpc('call_ping',{p_id:cid}).then(()=>{},()=>{});pg();CALL.ping=setInterval(pg,15000)}callSend({t:'state',to:uid,cam:CALL.cam,mic:CALL.mic})}
   if(s==='failed'&&offerer){pc.restartIce&&pc.restartIce();callOffer(P,true)}callUI()};
  if(offerer){const a=CALL.local.getAudioTracks()[0],v=CALL.local.getVideoTracks()[0];pc.addTransceiver(a||'audio',{direction:'sendrecv',streams:[CALL.local]});pc.addTransceiver(v||'video',{direction:'sendrecv',streams:[CALL.local]});callOffer(P)}
  callUI()}
@@ -3613,7 +3613,7 @@ async function callHangup(missed,msg){if(!CALL)return;const c=CALL;if(c.state===
  const alone=!c.chan||Object.keys(c.chan.presenceState()).filter(k=>k!==callMe()).length===0;
  if(c.mine&&c.state==='ringing'||c.row.conv_type==='dm'||alone)sb.rpc('call_end',{p_id:c.id,p_missed:!!missed}).then(()=>{},()=>{});
  callClose(msg)}
-function callClose(msg){const c=CALL;if(!c)return;CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);
+function callClose(msg){const c=CALL;if(!c)return;CALL=null;callToneStop();clearTimeout(c.noAns);clearInterval(c.poll);clearInterval(c.timer);clearInterval(c.ping);
  for(const P of c.pcs.values())try{P.pc.close()}catch(e){}
  if(c.local)c.local.getTracks().forEach(t=>t.stop());if(c.screen)c.screen.getTracks().forEach(t=>t.stop());
  if(c.chan){try{c.chan.untrack()}catch(e){}setTimeout(()=>{try{sb.removeChannel(c.chan)}catch(e){}},300)}
@@ -3673,7 +3673,7 @@ let CBAR={k:'',t:0,row:null};
 async function callBarCheck(force){const bar=$('callBar');if(!bar)return;if(!(CUR.t==='grp'||CUR.t==='dm')||!viewingChat()){bar.hidden=true;return}
  const k=CUR.t+':'+CUR.id;if(!force&&CBAR.k===k&&Date.now()-CBAR.t<12000){callBarDraw();return}CBAR.k=k;CBAR.t=Date.now();
  try{const {data}=await sb.from('calls').select('*').eq('conv_type',CUR.t).eq('conv_id',CUR.id).neq('status','ended').gte('created_at',new Date(Date.now()-3*36e5).toISOString()).order('created_at',{ascending:false}).limit(1);
-  CBAR.row=(data&&data[0])||null;if(CBAR.row&&CBAR.row.status==='ringing'&&Date.now()-Date.parse(CBAR.row.created_at)>50000)CBAR.row=null}catch(e){CBAR.row=null}callBarDraw()}
+  CBAR.row=(data&&data[0])||null;const r0=CBAR.row;if(r0&&(r0.status==='ringing'&&Date.now()-Date.parse(r0.created_at)>50000||r0.status==='active'&&Date.now()-Date.parse(r0.alive_at||r0.answered_at||r0.created_at)>80000))CBAR.row=null}catch(e){CBAR.row=null}callBarDraw()}
 function callBarDraw(){const bar=$('callBar');if(!bar)return;const r=CBAR.row;const en=LANG==='en';if(!r||CBAR.k!==CUR.t+':'+CUR.id||CALL&&CALL.id===r.id){bar.hidden=true;return}
  const t0=r.answered_at?Date.parse(r.answered_at):0;bar.hidden=false;bar.innerHTML=`<span class="cbdot"></span><span>${r.video?(en?'Video call in progress':'Video call sedang berlangsung'):(en?'Call in progress':'Panggilan sedang berlangsung')}${t0?' · '+callDur(Date.now()-t0):''}</span><button type="button" class="btn sm" data-cbjoin="${esc(r.id)}">${en?'Join':'Gabung'}</button>`}
 $('callBar').addEventListener('click',e=>{const b=e.target.closest('[data-cbjoin]');if(!b)return;callOpenById(b.dataset.cbjoin)});
