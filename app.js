@@ -3263,7 +3263,7 @@ $('vacDlg').addEventListener('click',async e=>{const d=$('vacDlg');if(e.target==
 /* Google Sheets: setiap baris = satu posisi, dikelompokkan per negara + perusahaan */
 let XLSXLIB=null;
 function vacXlsxLib(){if(XLSXLIB)return XLSXLIB;XLSXLIB=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>window.XLSX?res(window.XLSX):rej(new Error('xlsx'));s.onerror=()=>{XLSXLIB=null;rej(new Error('xlsx'))};document.head.appendChild(s)});return XLSXLIB}
-async function vacSheetTabs(buf){const X=await vacXlsxLib();const wb=X.read(new Uint8Array(buf),{type:'array'});const meta=(wb.Workbook&&wb.Workbook.Sheets)||[];
+async function vacSheetTabs(buf){const X=await vacXlsxLib();const wb=X.read(new Uint8Array(buf),{type:'array',cellStyles:true});const meta=(wb.Workbook&&wb.Workbook.Sheets)||[];
  /* Baris dan tab yang di-hide di Google Sheets tidak ikut disinkron. */
  return wb.SheetNames.map((n,i)=>{const ws=wb.Sheets[n];if(meta[i]&&meta[i].Hidden)return null;if(!ws||!ws['!ref'])return {name:n,rows:[]};const r0=X.utils.decode_range(ws['!ref']).s.r;const hid=ws['!rows']||[];
   const rows=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false,blankrows:true}).filter((r,j)=>!(hid[r0+j]&&hid[r0+j].hidden)&&r.some(c=>String(c==null?'':c).trim()));return {name:n,rows}}).filter(Boolean)}
