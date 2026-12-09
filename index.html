@@ -837,6 +837,49 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
 .asgchips .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px}.asgchips .chip .av{flex:none}
 .asgchips .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .asgchips .chip:disabled{cursor:default;opacity:1}
+
+/* beranda: kosong tetap rapi */
+.dtop{align-items:stretch}.dtoday{display:flex;flex-direction:column}
+.dempty2{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 12px 18px;border-top:1px solid var(--line)}
+.dempty2 .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);margin-bottom:6px}
+.dempty2 b{font-size:16px}.dempty2 span{color:var(--mute);font-size:14px;max-width:42ch}.dempty2 .btn{margin-top:10px}
+.dmon .kpi{padding:14px 16px}.dmon .kpi b{font-size:24px;margin-top:2px}
+#dGoal.nogoal .mhead{margin-bottom:0!important}#dGoal.nogoal .goal{display:block;margin-top:6px}#dGoal.nogoal .empty{padding:0;text-align:left;color:var(--mute);font-size:14px}
+/* ===== motion: tekan, ripple, transisi halaman ===== */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion:no-preference){
+#app button,#app .btn,#app .chip,#app a.btn,#app [data-v],#app .vrow,#app .vcard,#app .up,#app .mo,dialog button,dialog .btn,.bnav button,.bfab{transition:transform .28s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .25s,opacity .2s}
+#app button:active:not(:disabled),#app .btn:active,#app .chip:active,#app [data-v]:active,dialog button:active:not(:disabled),dialog .btn:active,.bnav button:active{transform:scale(.95)}
+#app .vrow:active,#app .vcard:active,#app .up:active{transform:scale(.985)}
+.bfab:active{transform:scale(.88) rotate(90deg)}
+#app .btn:not(.ghost):hover,dialog .btn:not(.ghost):hover{box-shadow:0 10px 24px -12px color-mix(in srgb,var(--blue) 70%,transparent)}
+dialog[open]{animation:fxDlg .42s var(--ease-out) both}
+dialog[open]::backdrop{animation:fxBd .3s ease both}
+@keyframes fxDlg{from{opacity:0;transform:translateY(14px) scale(.965);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fxBd{from{opacity:0}to{opacity:1}}
+.toast{transition:opacity .2s,transform .45s var(--spring)!important;transform:translateX(-50%) translateY(16px) scale(.9)}
+.toast.show{transform:translateX(-50%) translateY(0) scale(1)}
+.fxin{animation:fxView .5s var(--ease-out) both}
+@keyframes fxView{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.fxin>.panel,.fxin>.dtop>.panel,.fxin>.row2>.panel{animation:fxView .55s var(--ease-out) both}
+.fxin>*:nth-child(2),.fxin>.dtop>.panel:nth-child(2){animation-delay:.05s}.fxin>*:nth-child(3){animation-delay:.1s}.fxin>*:nth-child(4){animation-delay:.15s}.fxin>*:nth-child(5){animation-delay:.2s}
+.fxpop{animation:fxPop .42s var(--spring)}
+@keyframes fxPop{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+.fxrip{position:fixed;pointer-events:none;overflow:hidden;z-index:2147483000}
+.fxrip i{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,color-mix(in srgb,currentColor 38%,transparent) 0%,color-mix(in srgb,currentColor 14%,transparent) 55%,transparent 70%);animation:fxRip .6s var(--ease-out) forwards}
+@keyframes fxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.fxdot{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:2147483001}
+.bnav button.on svg{animation:fxPop .45s var(--spring)}
+.side .ngrp.nact>.ngh.nmain{transition:background-color .3s var(--ease-out),color .2s}
+}
+
+/* cover monthly: kartu sama lebar, tidak melar */
+.mb-ks{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mb-ks.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mb-ks>.mb-k{min-width:0}.mb-ks>p{grid-column:1/-1}
+.mb-k2>div{grid-auto-columns:minmax(0,1fr)}.mb-k2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-k2 em{font-style:normal;font-size:12px;line-height:1.3}
+.mb-k>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -856,7 +899,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
    <p>Ruang kerja tim untuk merencanakan, menjadwalkan, dan melaporkan setiap cerita, dari konten organik sampai iklan, di Instagram, TikTok, sampai YouTube.</p>
    <div class="cta"><a class="btn wh guest" href="#daftar">Buat akun</a><a class="btn line guest" href="#masuk">Sudah punya akun</a><a class="btn wh member" href="#dashboard">Buka planner</a></div>
   </div>
-  <div class="stage wall" aria-hidden="true" data-nt>
+  <div class="stage wall" aria-hidden="true">
    <div class="wplane"><div class="wcol c1"><div class="wtrack"><div class="tile t1"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Carousel</span></div><div class="tb"><b>5 tips hook di 3 detik pertama</b><span class="tst ok">Tayang</span><span class="ttm">09:00</span></div></div><div class="tile t2"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Video</span></div><div class="tb"><b>Behind the scene shooting</b><span class="tst sch">Terjadwal</span><span class="ttm">12:30</span></div></div><div class="tile t3"><div class="tt"><span class="tpf tpf-yt">YT</span><span class="tfmt">Shorts</span></div><div class="tb"><b>Vlog cerita minggu ini</b><span class="tst ap">Approval</span><span class="ttm">19:00</span></div></div><div class="tile t4"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Reels</span></div><div class="tb"><b>Hari pertama di kantor baru</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div><div class="tile t1"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Carousel</span></div><div class="tb"><b>5 tips hook di 3 detik pertama</b><span class="tst ok">Tayang</span><span class="ttm">09:00</span></div></div><div class="tile t2"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Video</span></div><div class="tb"><b>Behind the scene shooting</b><span class="tst sch">Terjadwal</span><span class="ttm">12:30</span></div></div><div class="tile t3"><div class="tt"><span class="tpf tpf-yt">YT</span><span class="tfmt">Shorts</span></div><div class="tb"><b>Vlog cerita minggu ini</b><span class="tst ap">Approval</span><span class="ttm">19:00</span></div></div><div class="tile t4"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Reels</span></div><div class="tb"><b>Hari pertama di kantor baru</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div></div></div><div class="wcol c2"><div class="wtrack"><div class="tile t5"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Video</span></div><div class="tb"><b>Day in my life: tim kreatif</b><span class="tst sch">Terjadwal</span><span class="ttm">16:00</span></div></div><div class="tile t6"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Story</span></div><div class="tb"><b>Polling: konten apa minggu depan?</b><span class="tst ok">Tayang</span><span class="ttm">10:15</span></div></div><div class="tile t7"><div class="tt"><span class="tpf tpf-fb">FB</span><span class="tfmt">Post</span></div><div class="tb"><b>Recap event akhir tahun</b><span class="tst ap">Approval</span><span class="ttm">13:00</span></div></div><div class="tile t8"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Reels</span></div><div class="tb"><b>Tren audio minggu ini</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div><div class="tile t5"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Video</span></div><div class="tb"><b>Day in my life: tim kreatif</b><span class="tst sch">Terjadwal</span><span class="ttm">16:00</span></div></div><div class="tile t6"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Story</span></div><div class="tb"><b>Polling: konten apa minggu depan?</b><span class="tst ok">Tayang</span><span class="ttm">10:15</span></div></div><div class="tile t7"><div class="tt"><span class="tpf tpf-fb">FB</span><span class="tfmt">Post</span></div><div class="tb"><b>Recap event akhir tahun</b><span class="tst ap">Approval</span><span class="ttm">13:00</span></div></div><div class="tile t8"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Reels</span></div><div class="tb"><b>Tren audio minggu ini</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div></div></div><div class="wcol c3"><div class="wtrack"><div class="tile t9"><div class="tt"><span class="tpf tpf-yt">YT</span><span class="tfmt">Video</span></div><div class="tb"><b>Tutorial edit 60 detik</b><span class="tst sch">Terjadwal</span><span class="ttm">20:00</span></div></div><div class="tile t10"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Feed</span></div><div class="tb"><b>Testimoni klien bulan ini</b><span class="tst ok">Tayang</span><span class="ttm">11:00</span></div></div><div class="tile t11"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Live</span></div><div class="tb"><b>Q&A bareng tim</b><span class="tst sch">Terjadwal</span><span class="ttm">19:30</span></div></div><div class="tile t12"><div class="tt"><span class="tpf tpf-x">X</span><span class="tfmt">Thread</span></div><div class="tb"><b>5 pelajaran dari kampanye Q4</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div><div class="tile t9"><div class="tt"><span class="tpf tpf-yt">YT</span><span class="tfmt">Video</span></div><div class="tb"><b>Tutorial edit 60 detik</b><span class="tst sch">Terjadwal</span><span class="ttm">20:00</span></div></div><div class="tile t10"><div class="tt"><span class="tpf tpf-ig">IG</span><span class="tfmt">Feed</span></div><div class="tb"><b>Testimoni klien bulan ini</b><span class="tst ok">Tayang</span><span class="ttm">11:00</span></div></div><div class="tile t11"><div class="tt"><span class="tpf tpf-tt">TT</span><span class="tfmt">Live</span></div><div class="tb"><b>Q&A bareng tim</b><span class="tst sch">Terjadwal</span><span class="ttm">19:30</span></div></div><div class="tile t12"><div class="tt"><span class="tpf tpf-x">X</span><span class="tfmt">Thread</span></div><div class="tb"><b>5 pelajaran dari kampanye Q4</b><span class="tst dr">Draft</span><span class="ttm">—</span></div></div></div></div></div>
    <div class="wglass gweek"><strong>Minggu ini</strong><div class="row" id="lgWeek"></div></div>
    <div class="wglass gchip"><span class="ok">✓</span>Tersinkron ke Google Calendar</div>
@@ -983,8 +1026,8 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
   <section id="v-dashboard">
    <div class="dtop"><div class="panel dtoday" id="dToday"></div>
     <div class="panel dmon"><div class="dmh"><h3 style="margin:0" id="dMonT">Bulan ini</h3><a href="#performa" class="lnk">Insight</a></div><div class="kpis" id="kpis"></div></div></div>
-   <div class="panel" style="margin-top:18px"><div class="mhead" style="margin-bottom:12px"><h3 style="margin:0">Goal health</h3><button class="btn ghost sm sp" id="goalBtn">Atur target</button></div><div class="goal" id="goals"></div></div>
-   <div class="row2" style="margin-top:18px">
+   <div class="panel" id="dGoal" style="margin-top:18px"><div class="mhead" style="margin-bottom:12px"><h3 style="margin:0">Goal health</h3><button class="btn ghost sm sp" id="goalBtn">Atur target</button></div><div class="goal" id="goals"></div></div>
+   <div class="row2" id="dRow2" style="margin-top:18px">
     <div class="panel"><h3>Konten per platform</h3><div class="bars" id="bars1"></div></div>
     <div class="panel"><h3>Akan datang</h3><div id="upcoming"></div></div>
    </div>
@@ -1097,7 +1140,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
   </section>
   <section id="v-template" hidden>
    <div class="row2">
-    <div class="panel"><h3 id="tpFormT">Template baru</h3><form class="lform" id="tpFrm"><label>Nama template<input id="tpName" required maxlength="60"></label><label>Jenis<select id="tpType"><option value="caption">Caption</option><option value="hashtag">Hashtag</option><option value="reply">Balas chat</option></select></label><label>Isi<textarea id="tpText" rows="9" required maxlength="3000"></textarea></label><p class="note" id="tpHint" style="margin:0;font-size:12px" data-nt>Gunakan {judul} dan {tanggal} untuk diisi otomatis dari konten.</p><p class="note" id="tpCount" style="margin:0;font-size:12px"></p><div class="dact" style="justify-content:flex-start;margin:0"><button class="btn sm">Simpan template</button><button type="button" class="btn ghost sm" id="tpCancel" hidden>Batal edit</button></div></form></div>
+    <div class="panel"><h3 id="tpFormT">Template baru</h3><form class="lform" id="tpFrm"><label>Nama template<input id="tpName" required maxlength="60"></label><label>Jenis<select id="tpType"><option value="caption">Caption</option><option value="hashtag">Hashtag</option><option value="reply">Balas chat</option></select></label><label>Isi<textarea id="tpText" rows="9" required maxlength="3000"></textarea></label><p class="note" id="tpHint" style="margin:0;font-size:12px">Gunakan {judul} dan {tanggal} untuk diisi otomatis dari konten.</p><p class="note" id="tpCount" style="margin:0;font-size:12px"></p><div class="dact" style="justify-content:flex-start;margin:0"><button class="btn sm">Simpan template</button><button type="button" class="btn ghost sm" id="tpCancel" hidden>Batal edit</button></div></form></div>
     <div class="panel"><h3>Daftar template</h3><div id="tpList" style="display:grid;gap:12px"></div></div>
    </div>
   </section>
@@ -1267,7 +1310,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612091900"></script>
+<script src="app.js?v=202612092100"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
