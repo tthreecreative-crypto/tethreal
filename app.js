@@ -850,7 +850,7 @@ async function wsLoad0(id){const same=!!(WS&&WS.id===id);if(typeof IGR!=='undefi
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'ws_activity',filter:'workspace_id=eq.'+WS.id},pl=>{if(pl.new){ACT.unshift(pl.new);ACT=ACT.slice(0,80);if(view==='tim')renderActivity()}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'workspace_id=eq.'+WS.id},pl=>{if(pl.new&&typeof chatAdd==='function')chatAdd(pl.new)}).on('postgres_changes',{event:'*',schema:'public',table:'chat_reads',filter:'workspace_id=eq.'+WS.id},pl=>{if(pl.new&&typeof trOn==='function')trOn(pl.new)}).subscribe();
  setSync('Tersimpan di server');fillBrands();render();if(view==='tim')renderTeam();if(typeof chatLoad==='function')chatLoad();if(typeof loadPlan==='function')loadPlan()}
 async function savePersonal(){const d={integ:S.integ,updated:Date.now()};if(legacy)d.legacy=legacy;return sb.from('planner').upsert({user_id:me.id,data:d,updated_at:new Date().toISOString()})}
-$('wsSel').onchange=async e=>{if(dirty||tmr){clearTimeout(tmr);tmr=null;await flush()}await wsLoad(e.target.value)};
+$('wsSel').onchange=async e=>{if(dirty||tmr){clearTimeout(tmr);tmr=null;await flush()}await wsLoad(e.target.value);renderBell()};
 
 /* Tim view */
 const tmsg=(id,t,k)=>{const m=$(id);if(m){m.textContent=t||'';m.className='lmsg'+(k?' '+k:'')}};
@@ -2084,23 +2084,28 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 /* ---------- Notifikasi (lonceng + push) ---------- */
 const FN_PUSH=(CFG.SUPABASE_URL||'').replace(/\/$/,'')+'/functions/v1/push';
 let NT={list:[],chan:null,uid:null};
-const ntUnread=()=>NT.list.filter(n=>!n.read_at).length;
+/* Notifikasi ikut workspace yang sedang dibuka. Chat pribadi, grup, dan langganan (tanpa workspace) selalu tampil. */
+const ntMine=n=>!n.workspace_id||!!(WS&&n.workspace_id===WS.id);
+const ntUnread=()=>NT.list.filter(n=>!n.read_at&&ntMine(n)).length;
+const ntTitle=t=>LANG==='en'?String(t||'').replace(/(\d+) pesan baru/,(m,n)=>n+' new message'+(+n>1?'s':'')).replace(/pesan baru/,'new message'):String(t||'');
 const ntAgo=t=>{const s=(Date.now()-new Date(t))/1000,en=LANG==='en';if(s<60)return en?'just now':'baru saja';if(s<3600)return Math.floor(s/60)+(en?'m ago':' mnt lalu');if(s<86400)return Math.floor(s/3600)+(en?'h ago':' jam lalu');if(s<7*86400)return Math.floor(s/86400)+(en?'d ago':' hari lalu');return new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
 function wsUnread(){const m={};NT.list.forEach(n=>{if(!n.read_at&&n.workspace_id&&WS&&n.workspace_id!==WS.id&&WSL.some(w=>w.id===n.workspace_id))m[n.workspace_id]=(m[n.workspace_id]||0)+1});return m}
 function renderBell(){const n=ntUnread();if(typeof fillWS==='function'&&WSL.length){const k=JSON.stringify(wsUnread());if(k!==renderBell._k){renderBell._k=k;fillWS()}}const b=$('bellN');b.hidden=!n;b.textContent=n?(n>99?'99+':String(n)):'';$('bellBtn').setAttribute('aria-label',(LANG==='en'?'Notifications':'Notifikasi')+(n?` (${n})`:''));
  if($('bellPop').hidden)return;const en=LANG==='en';
- $('bellList').innerHTML=NT.list.length?NT.list.map(x=>{const wsn=x.workspace_id&&WS&&x.workspace_id!==WS.id?(WSL.find(w=>w.id===x.workspace_id)||{}).name:'';
-  return `<button type="button" class="bpi${x.read_at?'':' un'}" data-nid="${x.id}"><span class="bpdot"></span><span><b>${esc(x.title)}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<small>${ntAgo(x.created_at)}${wsn?` · <span class="wsn">${esc(wsn)}</span>`:''}</small></span></button>`}).join('')
-  :`<div class="bpempty">${en?'No notifications yet.':'Belum ada notifikasi.'}</div>`;
+ const L=NT.list.filter(ntMine);const other=wsUnread();const oth=Object.entries(other).map(([id,c])=>({id,c,name:(WSL.find(w=>w.id===id)||{}).name||''})).filter(x=>x.name);
+ const scope=WS?`<div class="bpscope">${en?'Showing':'Menampilkan'} <b>${esc(WS.name||'')}</b>${en?' + private and group chats':' + chat pribadi & grup'}</div>`:'';
+ const othH=oth.length?`<div class="bpother">${en?'New in other workspaces:':'Baru di workspace lain:'} ${oth.map(x=>`<button type="button" class="lnk" data-wsgo="${esc(x.id)}">${esc(x.name)} (${x.c})</button>`).join(' ')}</div>`:'';
+ $('bellList').innerHTML=scope+othH+(L.length?L.map(x=>`<button type="button" class="bpi${x.read_at?'':' un'}" data-nid="${x.id}"><span class="bpdot"></span><span><b>${esc(ntTitle(x.title))}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<small>${ntAgo(x.created_at)}</small></span></button>`).join('')
+  :`<div class="bpempty">${WS?(en?'No notifications in this workspace yet.':'Belum ada notifikasi di workspace ini.'):(en?'No notifications yet.':'Belum ada notifikasi.')}</div>`);
  $('bellAll').hidden=!n;renderPush()}
-async function ntLoad(){if(!sb||!me)return;try{const {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(50);NT.list=data||[]}catch(e){}renderBell()}
+async function ntLoad(){if(!sb||!me)return;try{const {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(120);NT.list=data||[]}catch(e){}renderBell()}
 function ntStart(){if(!sb||!me||NT.uid===me.id)return;NT.uid=me.id;ntLoad();
  if(NT.chan){try{sb.removeChannel(NT.chan)}catch(e){}}
  NT.chan=sb.channel('notif-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},pl=>{
   if(pl.eventType==='DELETE'){NT.list=NT.list.filter(x=>x.id!==(pl.old&&pl.old.id))}
-  else if(pl.new){const i=NT.list.findIndex(x=>x.id===pl.new.id);const old=i>=0?NT.list[i]:null;if(i>=0)NT.list[i]=pl.new;else{NT.list.unshift(pl.new);NT.list=NT.list.slice(0,50)}
+  else if(pl.new){const i=NT.list.findIndex(x=>x.id===pl.new.id);const old=i>=0?NT.list[i]:null;if(i>=0)NT.list[i]=pl.new;else{NT.list.unshift(pl.new);NT.list=NT.list.slice(0,120)}
    const fresh=!old||(+pl.new.cnt>+(old.cnt||1)&&!pl.new.read_at);const here=view==='chat'&&(((pl.new.kind==='chat'||pl.new.kind==='mention')&&CUR.t==='team'&&WS&&pl.new.workspace_id===WS.id)||(pl.new.kind==='dm'&&CUR.t==='dm'&&pl.new.ref===CUR.id)||(GKINDS.includes(pl.new.kind)&&CUR.t==='grp'&&pl.new.ref===CUR.id));
-   if(fresh&&!pl.new.read_at&&document.visibilityState==='visible'){if(!here)ntPop(pl.new);ntSound()}
+   if(fresh&&!pl.new.read_at&&document.visibilityState==='visible'&&ntMine(pl.new)){if(!here)ntPop(pl.new);ntSound()}
    NT.list.sort((a,b)=>b.created_at.localeCompare(a.created_at));if(pl.eventType==='INSERT'&&pl.new.kind==='plan'&&typeof loadPlan==='function'){sb.from('profiles').select('*').eq('id',me.id).maybeSingle().then(r=>{if(r.data){profile=r.data;if(view==='langganan')renderSub()}loadPlan()})}}
   if(pl.new&&!pl.new.read_at&&viewingChat()&&((pl.new.kind==='chat'&&CUR.t==='team'&&WS&&pl.new.workspace_id===WS.id)||(pl.new.kind==='dm'&&CUR.t==='dm'&&pl.new.ref===CUR.id)||(GKINDS.includes(pl.new.kind)&&CUR.t==='grp'&&pl.new.ref===CUR.id)))ntRead([pl.new.id]);
   renderBell()}).subscribe();
@@ -2116,7 +2121,7 @@ function ntSound(){if(!SND_ON||Date.now()-sndLast<1200)return;sndLast=Date.now()
  try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(60)}catch(e){}}
 const NTICON={unreplied:'⏰',chat:'💬',dm:'✉️',mention:'🏷️',group:'👥',gmention:'🏷️',gadd:'👥',approval:'✅',schedule:'📅',soon:'⏰',insight:'📊',plan:'💳',test:'🔔'};
 function ntPop(n){const box=$('ntPops');if(!box)return;const en=LANG==='en';const wsn=n.workspace_id&&WS&&n.workspace_id!==WS.id?(WSL.find(w=>w.id===n.workspace_id)||{}).name:'';
- const b=document.createElement('button');b.type='button';b.className='ntp';b.dataset.nid=n.id;const ic=NTICON[n.kind]||'🔔';const ttl=String(n.title||'').startsWith(ic)?String(n.title).slice(ic.length).trim():n.title;b.innerHTML=`<span class="ni" aria-hidden="true">${ic}</span><span><b>${esc(ttl)}</b>${n.body?`<p>${esc(n.body)}</p>`:''}${wsn?`<small>● ${esc(wsn)}</small>`:''}</span>`;
+ const b=document.createElement('button');b.type='button';b.className='ntp';b.dataset.nid=n.id;const ic=NTICON[n.kind]||'🔔';const t0=ntTitle(n.title);const ttl=t0.startsWith(ic)?t0.slice(ic.length).trim():t0;b.innerHTML=`<span class="ni" aria-hidden="true">${ic}</span><span><b>${esc(ttl)}</b>${n.body?`<p>${esc(n.body)}</p>`:''}${wsn?`<small>● ${esc(wsn)}</small>`:''}</span>`;
  b.onclick=()=>{b.remove();openNotif(n.id)};box.prepend(b);while(box.children.length>3)box.lastChild.remove();
  setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),320)},6000)}
 function renderSnd(){const c=$('sndOn');if(c)c.checked=SND_ON}
@@ -2126,7 +2131,8 @@ window.addEventListener('resize',()=>{if(!$('bellPop').hidden)placeBell()});
 $('bellBtn').onclick=e=>{e.stopPropagation();const p=$('bellPop'),open=p.hidden;if(open)placeBell();p.hidden=!open;$('bellBtn').setAttribute('aria-expanded',String(open));document.body.classList.toggle('bellopen',open&&BELL_SHEET.matches);if(open){renderBell();renderSnd();ntLoad()}};
 document.addEventListener('click',e=>{const p=$('bellPop');if(!p.hidden&&!e.target.closest('.bellw')&&!e.target.closest('#bellPop')&&!e.target.closest('#ntPops'))bellClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bellPop').hidden){bellClose();$('bellBtn').focus()}});
-$('bellAll').onclick=()=>ntRead(null);
+$('bellAll').onclick=()=>ntRead(NT.list.filter(x=>!x.read_at&&ntMine(x)).map(x=>x.id));
+$('bellList').addEventListener('click',e=>{const b=e.target.closest('[data-wsgo]');if(!b)return;e.stopPropagation();const sel=$('wsSel');if(!sel)return;sel.value=b.dataset.wsgo;sel.dispatchEvent(new Event('change'))},true);
 const bellClose=()=>{$('bellPop').hidden=true;$('bellBtn').setAttribute('aria-expanded','false');document.body.classList.remove('bellopen')};$('bellX').onclick=()=>{bellClose();$('bellBtn').focus()};
 $('bellList').onclick=e=>{const b=e.target.closest('[data-nid]');if(b)openNotif(+b.dataset.nid)};
 $('sndOn').onchange=e=>{SND_ON=e.target.checked;try{localStorage.setItem('tethreal-sound',SND_ON?'1':'0')}catch(x){}if(SND_ON){acUnlock();sndLast=0;ntSound()}};
