@@ -3062,8 +3062,8 @@ const VAC_MONEY=/(€|EUR|USD|SAR|AED|\$)\s*[\d.,]+|[\d.,]+\s*(€|EUR|USD|SAR|A
 function vacPosLine(l){let q=1,t=l.trim();const qm=/^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*(?:x\s+|×\s*)?(?=[A-Za-zÀ-ž(])(.+)$/.exec(t);if(qm){q=+(qm[2]||qm[1]);t=qm[3]}
  let sal='';const pm=/\(([^()]*(?:salary|gaji|€|EUR|USD)[^()]*)\)\s*$/i.exec(t);if(pm){sal=pm[1].replace(/^(starting\s+)?(net\s+)?(salary|gaji)\s*:?\s*/i,'').trim();t=t.slice(0,pm.index)}
  else{const parts=t.split(/\s+[–—-]\s+/);if(parts.length>1&&(VAC_MONEY.test(parts[parts.length-1])||/^[\d.,]{3,}$/.test(parts[parts.length-1]))){sal=parts.pop();t=parts.join(' – ')}}
- t=t.replace(/\s*[–—-]\s*$/,'').trim();if(!t||t.length>140)return null;if(!qm&&!sal)return null;return {qty:q,title:t,salary:sal.replace(/^\(|\)$/g,'').trim()}}
-function vacSplitPos(l){const toks=String(l).split(/\s+(?=\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Z][a-z])/);const out=[];let acc='';for(const t of toks){if(acc&&(VAC_MONEY.test(acc)||/[–-]\s*[\d.,]{3,}\s*$/.test(acc))){out.push(acc);acc=t}else acc=acc?acc+' '+t:t}if(acc)out.push(acc);return out}
+ t=t.replace(/\s*[–—-]\s*$/,'').trim();if(!t||t.length>140||q>300||/^(nett?|net per month|per month|eur|usd|sar|aed|€)\.?$/i.test(t))return null;if(!qm&&!sal)return null;return {qty:q,title:t,salary:sal.replace(/^\(|\)$/g,'').trim()}}
+function vacSplitPos(l){const toks=String(l).split(/\s+(?=\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s+[A-Z][A-Za-z])/);const out=[];let acc='';for(const t of toks){if(acc&&(VAC_MONEY.test(acc)||/[–-]\s*[\d.,]{3,}\s*$/.test(acc))){out.push(acc);acc=t}else acc=acc?acc+' '+t:t}if(acc)out.push(acc);return out}
 function vacTitleSplit(title,country){let t=title.trim(),contract='';
  const cm=/^((?:long|seasonal|full|short)?\s*contract\s*[\d–\-]*\s*(?:years?|months?)?|[\d–\-]+\s*(?:years?|months?)\s*(?:hospitality\s+)?contracts?(?:\s+\d+\s*(?:years?|months?))?|seasonal contract[^,]*?\d+\s*months?)\s+in\s+/i.exec(t);
  if(cm){contract=cm[1].trim();t=t.slice(cm[0].length)}
@@ -3074,7 +3074,7 @@ function vacTitleSplit(title,country){let t=title.trim(),contract='';
  if(vacCountry(emp)&&emp.toLowerCase().replace(/[^a-z]/g,'')===String(vacCountry(emp)).toLowerCase().replace(/[^a-z]/g,'')&&city)emp=city;
  const pre=t.split(',')[0].trim();let noName=!!contract&&!loc&&!!vacCountry(t)&&(/,/.test(t)?!/\s/.test(pre):vacCountry(pre)&&pre.toLowerCase().replace(/[^a-z]/g,'')===String(vacCountry(pre)).toLowerCase().replace(/[^a-z]/g,''));
  if(contract&&!loc&&!/,/.test(t)&&country){const al=(VAC_C.find(c=>c[0]===country)||[,,[]])[2].concat([country.toLowerCase()]).filter(x=>!/^(red sea|jeddah|riyadh|neom|sarajevo|mostar|dubai|abu dhabi)$/.test(x));for(const x of al.sort((p,q)=>q.length-p.length)){const re=new RegExp('\\s+'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$','i');if(re.test(emp)){emp=emp.replace(re,'');break}}}
- {const cm3=/^(.{6,}),\s*([A-ZÀ-Ž][\wÀ-ž'-]+)$/.exec(emp);if(cm3&&!city&&!vacCountry(cm3[2])){emp=cm3[1];city=cm3[2]}}
+ {const segs=emp.split(/,\s*/);if(segs.length>=3&&!city){emp=segs[0];city=segs[segs.length-1]}}{const cm3=/^(.{6,}),\s*([A-ZÀ-Ž][\wÀ-ž'-]+)$/.exec(emp);if(cm3&&!city&&!vacCountry(cm3[2])){emp=cm3[1];city=cm3[2]}}
  return {emp:emp.replace(/\s+/g,' ').replace(/[\s,;:–-]+$/,'').trim(),city,contract,noName}}
 function vacParse(lines){
  const L=lines.map(s=>s==='\f'?'\f':String(s||'').replace(/\s+/g,' ').trim());const pages=[];let cur=[];for(const l of L){if(l==='\f'){pages.push(cur);cur=[];continue}if(l)cur.push(l)}if(cur.length)pages.push(cur);
@@ -3088,7 +3088,7 @@ function vacParse(lines){
  if(!city)for(const h of header.slice(1)){const m=/\b(?:in|di)\s+([A-ZÀ-Ž][\wÀ-ž .'-]{1,40}?),\s*([A-Za-zÀ-ž .&-]+)$/.exec(h);if(m){city=m[1].trim();if(!country)country=vacCountry(m[2]);break}}
  const S={};let sec='intro';const push=(k,t)=>{(S[k]=S[k]||[]).push(t)};
  for(const l of body){const h=VAC_H.find(h=>h[1].test(l));if(h){sec=h[0];const rest=l.replace(h[1],'').replace(/^[:\s]+/,'').trim();if(sec==='docs')push('docs','##'+rest.replace(/^(for|untuk)\s+/i,''));else if(rest)push(sec,rest);continue}push(sec,l)}
- const list=k=>{const out=[];for(let l of (S[k]||[])){l=l.replace(/^[●•▪◦\-–*·]\s*/,'');const cont=out.length&&/^[a-z(]/.test(l);if(cont)out[out.length-1]+=' '+l;else out.push(l)}return out.filter(Boolean)};
+ const list=k=>{const out=[];for(let l of (S[k]||[])){l=l.replace(/^[●•▪◦\-–*·]\s*/,'');const cont=out.length&&(/^[a-z(]/.test(l)||/^[\d.,]+\s*(EUR|USD|SAR|AED|€|Nett?|net)\b/i.test(l)||/^(EUR|USD|SAR|AED|€|Nett?|net|per)\b/i.test(l));if(cont)out[out.length-1]+=' '+l;else out.push(l)}return out.filter(Boolean)};
  const para=k=>(S[k]||[]).join(' ').replace(/\s+/g,' ').trim();
  const positions=[];for(const l0 of list('pos'))for(const l of vacSplitPos(l0)){const p=vacPosLine(l);if(p)positions.push(p)}
  if(!positions.length)for(const k of ['intro','ben','cond'])for(const l of list(k)){const p=/^\d/.test(l)&&vacPosLine(l);if(p&&p.salary)positions.push(p)}
