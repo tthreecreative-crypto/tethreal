@@ -331,8 +331,12 @@ $('admBody').onclick=async e=>{const en=LANG==='en';const d=e.target.closest('[d
 function fillBrands(){$('brandSel').innerHTML=S.order.map(b=>`<option value="${esc(b)}"${b===brand?' selected':''}>${esc(b)}</option>`).join('')}
 fillBrands();
 $('brandSel').onchange=e=>{brand=e.target.value;try{localStorage.setItem(cacheKey()+'-brand',brand)}catch(x){}render()};
-$('pfFilter').innerHTML=Object.keys(PF).map(k=>`<button class="chip on" data-pf="${k}" aria-pressed="true">${PF[k][1]}</button>`).join('');
-$('pfFilter').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;const k=b.dataset.pf;filt.has(k)?filt.delete(k):filt.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',filt.has(k));render()};
+pfDrop();
+$('pfFilter').onclick=e=>{const box=$('pfFilter');if(e.target.closest('.pfd-t')){const o=!box.classList.contains('open');box.classList.toggle('open',o);box.querySelector('.pfd-t').setAttribute('aria-expanded',String(o));return}
+ const all=e.target.closest('[data-pfall]');if(all){const on=all.dataset.pfall==='1';Object.keys(PF).forEach(k=>on?filt.add(k):filt.delete(k));pfDrop(true);render();return}
+ const b=e.target.closest('[data-pf]');if(!b)return;const k=b.dataset.pf;filt.has(k)?filt.delete(k):filt.add(k);pfDrop(true);render()};
+document.addEventListener('click',e=>{const box=$('pfFilter');if(box&&box.classList.contains('open')&&e.target.isConnected&&!box.contains(e.target)){box.classList.remove('open');const t=box.querySelector('.pfd-t');if(t)t.setAttribute('aria-expanded','false')}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const box=$('pfFilter');if(box&&box.classList.contains('open')){box.classList.remove('open');box.querySelector('.pfd-t').focus()}}});
 const pfOpts=Object.keys(PF).map(k=>`<option value="${k}">${PF[k][0]}</option>`).join('');
 $('fPfs').innerHTML=Object.keys(PF).map(k=>`<label class="pfc" style="--c:${PF[k][2]}"><input type="checkbox" value="${k}"><span>${PF[k][0]}</span></label>`).join('');const pfBadges=p=>`<span class="pfs">${pfsOf(p).map(pfBadge).join('')}</span>`;const getPfs=()=>[...document.querySelectorAll('#fPfs input:checked')].map(i=>i.value);const setPfs=L=>document.querySelectorAll('#fPfs input').forEach(i=>{i.checked=L.includes(i.value)});
 $('fSt').innerHTML=ST.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
@@ -343,7 +347,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clear
 const stPill=k=>{const s=stOf(k);return `<span class="st" style="background:${s[2]}22;color:${s[2]}">${s[1]}</span>`};
 const bars=(el,rows)=>{const m=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.length?rows.map(r=>`<div><span>${esc(r[0])}</span><i style="width:${r[1]/m*100}%;background:${r[2]};min-width:4px"></i><b>${r[1]}</b></div>`).join(''):'<div class="empty">Belum ada data.</div>'};
 
-function render(){
+function render(){try{pfDrop(true)}catch(e){}
  $('hello').textContent='Halo, '+(((profile&&profile.name)||'').trim().split(/\s+/)[0]||brand);if(typeof renderHello==='function')renderHello();if(view==='live')renderLive();if(view==='feed')renderFeed();if(view==='idebank')renderIdeas();if(view==='template')renderTpls();if(/^(ig|tt|st)report$/.test(view)){if(IGR&&IGR.brand!==brand&&!igDirty)IGR=null;if(!IGR)$('igEd').hidden=true;igList();renderIGPreview()}if(view==='bulanan'){renderMB();if(WS&&AR.ws!==WS.id&&!AR.busy&&!$('mbMail').hidden)arLoad()}renderMoUp();if(view==='performa')renderPerf();if(view==='analytics'&&typeof igaRender==='function')igaRender();if((view==='performa'||view==='analytics'||view==='feed'||view==='dashboard')&&typeof igaLoad==='function')igaLoad();try{if(view==='poster'&&CV.ws&&WS&&CV.ws!==WS.id)renderPoster()}catch(e){}
  const P=vis();
  const pub=P.filter(p=>p.st==='pub').length,jad=P.filter(p=>p.st==='jadwal').length,late=P.filter(p=>p.date<T&&p.st!=='pub');
@@ -425,6 +429,14 @@ function vidLinks(){[['fVraw','fVrawO'],['fVedit','fVeditO']].forEach(([i,o])=>{
 $('fVraw').addEventListener('input',vidLinks);$('fVedit').addEventListener('input',vidLinks);
 $('fSt').addEventListener('change',()=>{const w=$('fAsgW');if($('fSt').value==='pub'&&!asgSel().length)w.hidden=true;else if(asgCan())w.hidden=false});
 function openAssigned(ref){const [b,id]=String(ref||'').split('|');const bk=b&&S.brands[b]?b:S.order.find(x=>(S.brands[x]||[]).some(p=>p.id===id));if(!bk)return false;if(bk!==brand){brand=bk;try{$('brandSel').value=bk;$('brandSel').dispatchEvent(new Event('change'))}catch(e){}}const p=(S.brands[bk]||[]).find(x=>x.id===id);if(!p)return false;setTimeout(()=>openDlg(p),80);return true}
+
+/* Filter platform: dropdown dengan ikon (warna biru te.threal) */
+function pfIcon(k,s=18){const PF_IC={ig:'<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',tt:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',yt:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',fb:'<path d="M7 11v9H4v-9zM7 11l4-8a2.5 2.5 0 0 1 3 2.6L13.5 9H19a2 2 0 0 1 2 2.3l-1.2 6.6A2.5 2.5 0 0 1 17.3 20H7"/>',x:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/>',th:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"/>'};return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PF_IC[k]||''}</svg>`}
+function pfDrop(keepOpen){const box=$('pfFilter');if(!box)return;const E=LANG==='en';const ks=Object.keys(PF);const sel=ks.filter(k=>filt.has(k));const open=keepOpen&&box.classList.contains('open');
+ box.className='pfdd'+(open?' open':'');
+ box.innerHTML=`<button type="button" class="pfd-t" aria-haspopup="true" aria-expanded="${open}" aria-label="${E?'Platform filter':'Filter platform'}"><span class="pfd-ics">${(sel.length?sel:ks).slice(0,3).map(k=>`<span class="pfd-ic">${pfIcon(k,15)}</span>`).join('')}</span><span class="pfd-l">${sel.length===ks.length?(E?'All platforms':'Semua platform'):sel.length?sel.length+' platform':(E?'None':'Tidak ada')}</span><svg class="pfd-cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+ <div class="pfd-m" role="group" aria-label="Platform">${ks.map(k=>`<button type="button" class="pfd-i" data-pf="${k}" aria-pressed="${filt.has(k)}"><span class="pfd-ic">${pfIcon(k)}</span><span>${PF[k][0]}</span><span class="pfd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></button>`).join('')}
+ <div class="pfd-f"><button type="button" data-pfall="1">${E?'Select all':'Pilih semua'}</button><button type="button" data-pfall="0">${E?'Clear':'Kosongkan'}</button></div></div>`}
 const allAccs=()=>{const m=new Map();(S.accs||[]).forEach(a=>{const k=accKey(a);if(k&&!m.has(k))m.set(k,a)});S.order.forEach(b=>(S.brands[b]||[]).forEach(p=>{if(p.acc){const k=accKey(p.acc);if(!m.has(k))m.set(k,p.acc)}}));return [...m.values()]};
 function addAcc(n){n=String(n||'').trim().slice(0,60);if(!accKey(n))return null;const ex=allAccs().find(a=>accKey(a)===accKey(n));if(ex){if(!(S.accs||[]).some(a=>accKey(a)===accKey(n))){S.accs=[...(S.accs||[]),ex];save()}return ex}S.accs=[...(S.accs||[]),n];save();return n}
 const askAcc=()=>{const n=prompt(LANG==='en'?'New account name (e.g. @eliterecruitment.id)':'Nama akun baru (mis. @eliterecruitment.id)');return n&&n.trim()?addAcc(n):null};
