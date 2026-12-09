@@ -3378,12 +3378,12 @@ mtLoad();
 /* ===== motion ===== */
 (function(){const RM=matchMedia('(prefers-reduced-motion: reduce)');const off=()=>RM.matches;
  const SEL='button,.btn,.chip,[data-v],.vrow,.vcard,.up,.mo,.ngh,.bnav button,.bfab,.drow .tx';
- document.addEventListener('pointerdown',e=>{if(off()||e.button>0)return;const el=e.target.closest(SEL);if(!el||el.disabled||el.closest('#landing,.mtov,.pfd-m'))return;
+ document.addEventListener('pointerdown',e=>{if(off()||e.button>0)return;const el=e.target.closest(SEL);if(!el||el.disabled||el.closest('#landing,.mtov,.pfdd'))return;
   const r=el.getBoundingClientRect();if(r.width<8||r.height<8)return;const cs=getComputedStyle(el);const w=document.createElement('span');w.className='fxrip';
   Object.assign(w.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius,color:/rgb\(255, 255, 255\)|#fff/.test(cs.color)?'#fff':cs.color});
   const d=Math.hypot(Math.max(e.clientX-r.left,r.right-e.clientX),Math.max(e.clientY-r.top,r.bottom-e.clientY))*2;const i=document.createElement('i');Object.assign(i.style,{left:(e.clientX-r.left)+'px',top:(e.clientY-r.top)+'px',width:d+'px',height:d+'px'});
   w.appendChild(i);document.body.appendChild(w);setTimeout(()=>w.remove(),650)},{passive:true});
- document.addEventListener('click',e=>{if(off())return;const el=e.target.closest('.chip,[aria-pressed]:not(.pfd-i),.vcat button,.vchips button,.subnav button');if(el&&!el.disabled){el.classList.remove('fxpop');void el.offsetWidth;el.classList.add('fxpop');setTimeout(()=>el.classList.remove('fxpop'),450)}
+ document.addEventListener('click',e=>{if(off())return;const el=e.target.closest('.chip,[aria-pressed]:not(.pfd-i),.vcat button,.vchips button,.subnav button');if(el&&!el.disabled&&!el.closest('.pfdd')){el.classList.remove('fxpop');void el.offsetWidth;el.classList.add('fxpop');setTimeout(()=>el.classList.remove('fxpop'),450)}
   const ok=e.target.closest('[data-done],#fSave,[data-mta="save"],#vacFrm [type=submit]');if(ok&&!ok.disabled)burst(e.clientX||ok.getBoundingClientRect().left+ok.offsetWidth/2,e.clientY||ok.getBoundingClientRect().top)},true);
  function burst(x,y){const C=['#2E4BFF','#FF3D55','#7C8CFF','#22C55E','#FFB020'];for(let k=0;k<14;k++){const d=document.createElement('span');d.className='fxdot';d.style.background=C[k%C.length];d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
   const a=Math.PI*2*k/14+Math.random()*.4,dist=40+Math.random()*46;d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*dist}px),calc(-50% + ${Math.sin(a)*dist}px)) scale(.3)`,opacity:0}],{duration:620+Math.random()*200,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>d.remove()}}

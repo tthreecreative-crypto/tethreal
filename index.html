@@ -951,6 +951,10 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
 :root[data-theme=dark]{--blue:#6F86FF}:root[data-theme=dark] [style*="#2E4BFF"]:not(.btn):not(button){color:#9DB0FF!important}
 :root[data-theme=dark] .side .nnew,:root[data-theme=dark] .bfab{background:linear-gradient(100deg,#2E4BFF 0%,#FF3D55 100%)!important}
 :root[data-theme=dark] [style*="background:#111111"],:root[data-theme=dark] [style*="background: #111111"]{background:#E6E8F5!important;color:#090E2C!important}
+
+/* dropdown platform: benar-benar tanpa gerak */
+#app .pfdd,#app .pfdd *{transition:none!important;animation:none!important}
+#app .pfdd button:active,#app .pfdd button:active:not(:disabled){transform:none!important}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1382,7 +1386,7 @@ h1,h2,h3,.mhead h1{font-family:"Bricolage Grotesque","Manrope",sans-serif;letter
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612100000"></script>
+<script src="app.js?v=202612100100"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
