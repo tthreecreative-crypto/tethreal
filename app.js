@@ -3198,7 +3198,7 @@ function mtDigits(el,key,val){let b=MT_DG[key];if(!b||!el.contains(b.el)){b=MT_D
  const str=String(val).padStart(2,'0');const cells=el.querySelectorAll('.dg');if(cells.length!==str.length){el.innerHTML=[...str].map(c=>`<span class="dg"><span>${c}</span></span>`).join('');b.v=str;return}
  [...str].forEach((c,i)=>{if(b.v[i]===c)return;const cell=cells[i];const old=cell.querySelector('span:not(.out)');if(old){old.className='out';setTimeout(()=>old.remove(),520)}const n=document.createElement('span');n.className='in';n.textContent=c;cell.appendChild(n)});b.v=str}
 function mtRender(){const st=mtState(),E=LANG==='en',adm=mtAdmin();
- const landing=$('landing')&&!$('landing').hidden;
+ const landing=!gated&&!document.body.classList.contains('inapp')&&$('landing')&&!$('landing').hidden;
  const show=MT_PREV||(st==='on'&&!adm&&!landing&&(gated||!MT_SKIP));
  const ov=$('mtOv');const was=!ov.hidden;ov.hidden=!show;document.body.classList.toggle('mtlock',show);
  if(show){const sig=[MT.message,MT.ends_at,LANG,gated].join('|');if(!was||sig!==MT_LAST){MT_LAST=sig;MT_DG={};
