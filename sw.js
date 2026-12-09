@@ -1,6 +1,6 @@
 // te.threal service worker: makes the site installable and opens the last loaded version when offline.
 // Pages and scripts are always fetched fresh first (network-first), so updates uploaded to GitHub show up right away.
-const CACHE = 'tethreal-v68';
+const CACHE = 'tethreal-v69';
 const SHELL = ['/', '/index.html', '/app.js', '/config.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -43,11 +43,16 @@ self.addEventListener('push', (e) => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // Kalau te.threal sedang dibuka dan terlihat, lonceng di dalam web sudah menampilkannya.
     if (wins.some((c) => c.visibilityState === 'visible' && c.focused)) return;
+    const call = d.kind === 'call';
+    // Panggilan masuk: tetap di layar sampai disentuh, getar panjang seperti dering
     await self.registration.showNotification(d.title || 'te.threal', {
-      body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, silent: false,
-      vibrate: [120, 60, 120], timestamp: Date.now(),
-      data: { url: d.url || '/#dashboard' },
+      body: call ? ((d.body || '') + ' · ketuk untuk menjawab') : (d.body || ''), icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || undefined, renotify: true, silent: false,
+      requireInteraction: call, vibrate: call ? [900, 400, 900, 400, 900, 400, 900, 400, 900] : [120, 60, 120], timestamp: Date.now(),
+      actions: call ? [{ action: 'answer', title: 'Jawab' }] : [],
+      data: { url: d.url || '/#dashboard', call },
     });
+    // panggilan tak dijawab: hapus notifikasinya setelah 45 detik
+    if (call) setTimeout(async () => { for (const n of await self.registration.getNotifications({ tag: d.tag })) n.close(); }, 45000);
   })());
 });
 self.addEventListener('notificationclick', (e) => {
