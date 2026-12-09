@@ -832,6 +832,11 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
 .vlink{display:flex;gap:6px;align-items:center}.vlink input{flex:1;min-width:0}.vlink .btn{flex:none}
 .fasg select:disabled{opacity:1;background:var(--bg2);color:var(--ink)}
 .dasg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:light-dark(var(--blue),#c9d8ff)}
+
+.flbl{display:block;font-weight:600;font-size:14px;margin-bottom:8px}.asgchips{display:flex;flex-wrap:wrap;gap:8px}
+.asgchips .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px}.asgchips .chip .av{flex:none}
+.asgchips .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.asgchips .chip:disabled{cursor:default;opacity:1}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -1223,7 +1228,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
  <div><span class="flbl">Platform <small class="note">(bisa pilih lebih dari satu)</small></span><div id="fPfs" class="pfpick"></div></div>
  <label>Akun<select id="fAcc" data-nt></select></label>
  <div class="f2"><label>Tanggal tayang<input type="date" id="fDate" required></label><label>Jam<input type="time" id="fTime" value="19:00"></label></div>
- <div id="fAsgW" class="fasg"><label>Ditugaskan ke<select id="fAsg" data-nt><option value="">Belum ditugaskan</option></select></label><p class="note" id="fAsgN" style="margin:4px 0 0" data-nt></p></div>
+ <div id="fAsgW" class="fasg"><span class="flbl" id="fAsgL">Ditugaskan ke <small class="note">(bisa pilih lebih dari satu)</small></span><div class="chips asgchips" id="fAsg" role="group" aria-labelledby="fAsgL" data-nt></div><p class="note" id="fAsgN" style="margin:4px 0 0" data-nt></p></div>
  <div class="f2"><label>Video mentah (raw)<span class="vlink"><input id="fVraw" type="text" inputmode="url" maxlength="500" placeholder="Link Google Drive / Dropbox"><a id="fVrawO" class="btn ghost sm" target="_blank" rel="noopener" hidden>Buka</a></span></label><label>Video hasil edit<span class="vlink"><input id="fVedit" type="text" inputmode="url" maxlength="500" placeholder="Link Google Drive / Dropbox"><a id="fVeditO" class="btn ghost sm" target="_blank" rel="noopener" hidden>Buka</a></span></label></div>
  <div id="fAppr" class="appr" hidden></div>
  <label>Pilar konten<select id="fPil"><option value="Edukasi">Edukasi</option><option value="Hiburan">Hiburan</option><option value="Promo">Promo</option><option value="Behind the scene">Behind the scene</option><option value="Testimoni">Testimoni</option></select></label>
@@ -1262,7 +1267,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612091700"></script>
+<script src="app.js?v=202612091800"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
