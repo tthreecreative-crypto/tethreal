@@ -850,7 +850,7 @@ dialog.vdlg{width:min(760px,96vw)}.vdlg .dlg{gap:16px}
 @media (prefers-reduced-motion:no-preference){
 #app button,#app .btn,#app .chip,#app a.btn,#app [data-v],#app .vrow,#app .vcard,#app .up,#app .mo,dialog button,dialog .btn,.bnav button,.bfab{transition:transform .28s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .25s,opacity .2s}
 #app button:active:not(:disabled),#app .btn:active,#app .chip:active,#app [data-v]:active,dialog button:active:not(:disabled),dialog .btn:active,.bnav button:active{transform:scale(.95)}
-#app .vrow:active,#app .vcard:active,#app .up:active{transform:scale(.985)}
+#app .vrow:active,#app .vcard:active,#app .up:active{transform:scale(.985)}#app .pfd-i:active{transform:none}
 .bfab:active{transform:scale(.88) rotate(90deg)}
 #app .btn:not(.ghost):hover,dialog .btn:not(.ghost):hover{box-shadow:0 10px 24px -12px color-mix(in srgb,var(--blue) 70%,transparent)}
 dialog[open]{animation:fxDlg .42s var(--ease-out) both}
@@ -894,8 +894,8 @@ dialog[open]::backdrop{animation:fxBd .3s ease both}
 .pfd-i{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:11px;background:none;color:var(--ink);font:600 14.5px "Manrope",sans-serif;cursor:pointer;text-align:left}
 .pfd-i:hover{background:var(--bg2)}.pfd-i span:nth-child(2){flex:1}
 .pfd-i[aria-pressed="false"] .pfd-ic{background:var(--bg2);color:var(--mute)}
-.pfd-ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s}
-.pfd-i[aria-pressed="true"] .pfd-ck{background:var(--blue);border-color:var(--blue);color:#fff}
+.pfd-ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:background .2s,border-color .2s,transform .35s var(--spring,ease)}.pfd-ck svg path{stroke-dasharray:24;stroke-dashoffset:24}.pfd-i[aria-pressed="true"] .pfd-ck svg path{stroke-dashoffset:0}.pfd-i.just .pfd-ck svg path{transition:stroke-dashoffset .3s cubic-bezier(.16,1,.3,1) .05s}.pfd-i:active .pfd-ck{transform:scale(.8)}.pfd-ic{transition:background .2s,color .2s}
+.pfd-i[aria-pressed="true"] .pfd-ck{background:var(--blue);border-color:var(--blue);color:#fff}.pfd-i.just[aria-pressed="true"] .pfd-ck{animation:pfdCk .38s var(--spring,ease)}@keyframes pfdCk{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .pfd-f{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 6px 2px;border-top:1px solid var(--line)}
 .pfd-f button{border:0;background:none;color:var(--blue);font:700 13px "Manrope",sans-serif;cursor:pointer;padding:6px}
 @media(max-width:600px){.pfd-l{display:none}.pfd-m{right:auto;left:0}}
@@ -1329,7 +1329,7 @@ dialog[open]::backdrop{animation:fxBd .3s ease both}
  <div id="apOut" hidden class="apout"><div style="display:flex;gap:8px"><input id="apUrl" readonly aria-label="Link approval" data-nt><button type="button" class="btn sm" id="apCopy">Salin</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn ghost sm" id="apWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a><small class="note" id="apInfo" data-nt></small></div></div>
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=202612092200"></script>
+<script src="app.js?v=202612092230"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>
