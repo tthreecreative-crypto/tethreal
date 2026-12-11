@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /approve.html
+Disallow: /rekrut.html
 
 Sitemap: https://tethreal.site/sitemap.xml
