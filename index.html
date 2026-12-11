@@ -1373,8 +1373,9 @@ body.incall{overflow:hidden}
     <p class="note" style="margin:12px 0 0">Master file berisi semua data workspace ini (konten, report, Live, ide, template, akun, receipt & Report Ads, dan riwayat chat tim), disimpan di folder <b>te.threal</b> di Google Drive. Setiap bulan otomatis dibuat salinan di subfolder <b>Arsip</b>.</p>
     <div class="dact" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="drvSave">Simpan ke Drive</button><button class="btn ghost sm" id="drvLoad">Pulihkan dari Drive</button></div>
     <label class="rem" style="justify-content:flex-start"><input type="checkbox" id="drvAuto"> Simpan otomatis ke Drive setiap ada perubahan</label><p class="note" id="drvInfo" style="margin:4px 0 18px"></p>
-    <h3>Data & backup</h3><p class="note" style="margin-top:0">Salin backup untuk disimpan di tempat lain, atau tempel backup untuk memulihkan.</p>
-    <div class="dact" style="justify-content:flex-start"><button class="btn ghost sm" id="copyBk">Salin backup</button><button class="btn ghost sm" id="clearSample">Hapus semua konten akun ini</button></div>
+    <h3>Data & backup</h3><p class="note" style="margin-top:0">Ekspor atau impor seluruh data workspace sebagai file .json (bisa dipindahkan ke akun lain), atau salin/tempel teks backup.</p>
+    <div class="dact" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="btn sm" id="expWs">Ekspor workspace (.json)</button><button class="btn ghost sm" id="impWsHere">Impor ke workspace ini</button><button class="btn ghost sm" id="impWsNew">Impor sebagai workspace baru</button><button class="btn ghost sm" id="copyBk">Salin backup</button><button class="btn ghost sm" id="clearSample">Hapus semua konten akun ini</button></div>
+    <input type="file" id="impWsFile" accept=".json,application/json" hidden>
     <textarea id="bkIn" rows="3" placeholder="Tempel backup di sini…" style="margin-top:12px" aria-label="Backup"></textarea><button class="btn sm" id="loadBk" style="margin-top:8px">Pulihkan dari backup</button></div>
   </section>
   
@@ -1563,7 +1564,7 @@ body.incall{overflow:hidden}
  <h3 style="margin:6px 0 0;font-size:15px">Link aktif</h3><div id="apList" style="display:grid;gap:8px"></div></form></dialog>
 <div class="toast" id="toast"></div>
 <div class="callov" id="callOv" role="dialog" aria-modal="true" aria-label="Panggilan" hidden data-nt></div>
-<script src="app.js?v=202612100005"></script>
+<script src="app.js?v=202612110958"></script>
 <div class="ntpops" id="ntPops" aria-live="polite"></div>
 </body>
 </html>

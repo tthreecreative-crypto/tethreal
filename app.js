@@ -76,7 +76,8 @@ const EN={'Telepon':'Call','Panggilan':'Call','Emoji dan stiker':'Emoji and stic
 'Jadwal masuk ke Google Calendar, master file disimpan di Google Drive. Sekali sambung, tetap tersambung.':'Schedules go to Google Calendar, the master file is saved in Google Drive. Connect once, stay connected.',
 'Belum diatur':'Not set up','Terhubung':'Connected','Terhubung · menyiapkan akses…':'Connected · preparing access…','Belum terhubung':'Not connected',
 'Simpan ke Drive':'Save to Drive','Pulihkan dari Drive':'Restore from Drive','Simpan otomatis ke Drive setiap ada perubahan':'Auto-save to Drive on every change','Belum pernah disimpan ke Drive.':'Never saved to Drive yet.',
-'Data & backup':'Data & backup','Salin backup untuk disimpan di tempat lain, atau tempel backup untuk memulihkan.':'Copy a backup to keep elsewhere, or paste a backup to restore.',
+'Data & backup':'Data & backup','Ekspor atau impor seluruh data workspace sebagai file .json (bisa dipindahkan ke akun lain), atau salin/tempel teks backup.':'Export or import all workspace data as a .json file (can be moved to another account), or copy/paste backup text.',
+'Ekspor workspace (.json)':'Export workspace (.json)','Impor ke workspace ini':'Import into this workspace','Impor sebagai workspace baru':'Import as new workspace',
 'Salin backup':'Copy backup','Hapus semua konten akun ini':'Delete all posts in this account','Tempel backup di sini…':'Paste backup here…','Pulihkan dari backup':'Restore from backup',
 'Google berhasil terhubung. Sambungan ini tetap aktif sampai Anda memutuskannya.':'Google connected. It stays connected until you disconnect it.',
 'Google belum terhubung. Klik "Hubungkan Google".':'Google is not connected. Click "Connect Google".','Akses Google dicabut atau kedaluwarsa. Klik "Hubungkan Google" lagi.':'Google access was revoked or expired. Click "Connect Google" again.',
@@ -497,7 +498,85 @@ $('cpCap').onclick=async()=>{const en=LANG==='en',v=$('fCap').value,b=$('cpCap')
  let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){try{$('fCap').select();ok=document.execCommand('copy')}catch(x){}}
  $('capMsg').textContent=ok?'':(en?'Press Ctrl+C / Cmd+C to copy.':'Tekan Ctrl+C / Cmd+C untuk menyalin.');if(ok){b.classList.add('done');lb.textContent=en?'Copied ✓':'Tersalin ✓';toast(en?'Caption copied':'Caption tersalin');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('done');lb.textContent=en?'Copy caption':'Salin caption'},1800)}};
 $('copyBk').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup tersalin')}catch(e){$('bkIn').value=t;$('bkIn').select();toast('Backup ada di kotak di bawah, salin dengan Ctrl+C')}};
-$('loadBk').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d||typeof d!=='object'||!d.brands)throw 0;const keep=S.integ,old=S;S=norm(d);S.integ=keep;['live','ideas','tpls','igr','kit','moments','accs','cvd'].forEach(k=>{if(!(k in d))S[k]=old[k]});brand=S.order[0];$('bkIn').value='';fillBrands();save();render();toast('Data dipulihkan')}catch(e){toast('Backup tidak valid')}};
+const WS_EXTRA_KEYS=['live','ideas','tpls','igr','kit','moments','accs','cvd','adr','adrep','adkit','adpay','adacc','adpp','mbr'];
+async function wsApplyImport(raw,asNew){
+ const en=LANG==='en';
+ const d=raw&&raw.data&&raw.data.brands?raw.data:raw;
+ if(!d||typeof d!=='object'||!d.brands)throw new Error('bad');
+ if(asNew){
+  if(!sb||!me){toast(en?'Sign in first to create a workspace':'Masuk dulu untuk membuat workspace');return false}
+  const defNm=(raw.workspace&&raw.workspace.name)||'Workspace Impor';
+  const nm=prompt(en?'New workspace name':'Nama workspace baru',defNm);
+  if(!nm||!nm.trim())return false;
+  const {data:id,error}=await sb.rpc('create_workspace',{p_name:nm.trim().slice(0,60)});
+  if(error){
+   if(/workspace limit/.test(error.message||''))upsell(2,en?'More than one workspace':'Lebih dari 1 workspace');
+   else toast(en?'Could not create workspace':'Gagal membuat workspace');
+   return false;
+  }
+  await listWS();await wsLoad(id);
+ }else{
+  const srcName=raw.workspace&&raw.workspace.name?`"${raw.workspace.name}"`:(en?'this file':'file ini');
+  const curName=WS?`"${WS.name}"`:(en?'current workspace':'workspace ini');
+  if(!confirm(en?`Replace all data in ${curName} with ${srcName}? Existing data in ${curName} will be overwritten.`:`Ganti semua data di ${curName} dengan isi ${srcName}? Data yang ada sekarang di ${curName} akan tertimpa.`))return false;
+ }
+ const keep=S.integ,old=S;S=norm(d);S.integ=keep;
+ WS_EXTRA_KEYS.forEach(k=>{if(!(k in d))S[k]=old[k]});
+ brand=S.order[0];
+ if(raw.workspace&&raw.workspace.chat_name&&sb&&WS){
+  try{await sb.rpc('rename_team_chat',{p_ws:WS.id,p_name:String(raw.workspace.chat_name).slice(0,40)});WS.chat_name=String(raw.workspace.chat_name).slice(0,40)}catch(e){}
+ }
+ fillBrands();save(true);
+ if(sb&&WS)await flush();
+ if(sb&&WS&&(Array.isArray(raw.vacancy_sources)||Array.isArray(raw.vacancies))){
+  try{
+   const srcMap=new Map();
+   for(const s of (raw.vacancy_sources||[])){
+    if(!s||!s.doc_id)continue;
+    const {data:ns}=await sb.from('vacancy_sources').insert({workspace_id:WS.id,doc_id:s.doc_id,url:s.url||'',category:s.category||'hospitality',kind:s.kind||'doc'}).select('id').single();
+    if(ns&&s.id)srcMap.set(s.id,ns.id);
+   }
+   for(const v of (raw.vacancies||[])){
+    if(!v||!v.employer)continue;
+    await sb.from('vacancies').insert({workspace_id:WS.id,source_id:v.source_id?(srcMap.get(v.source_id)||null):null,source_key:v.source_key||null,category:v.category==='manufacture'?'manufacture':'hospitality',employer:String(v.employer).slice(0,160),country:v.country||null,city:v.city||null,sector:v.sector||'Lainnya',website:v.website||null,positions:Array.isArray(v.positions)?v.positions:[],salary:v.salary||null,contract:v.contract||null,fee:v.fee||null,fee_idr:v.fee_idr||null,hours:v.hours||null,requirements:Array.isArray(v.requirements)?v.requirements:[],benefits:Array.isArray(v.benefits)?v.benefits:[],payments:Array.isArray(v.payments)?v.payments:[],docs:Array.isArray(v.docs)?v.docs:[],notes:v.notes||null,active:v.active!==false,updated_at:new Date().toISOString()});
+   }
+   if(typeof VAC!=='undefined')VAC.ws=null;
+  }catch(e){console.warn(e)}
+ }
+ render();if(view==='tim')renderTeam();
+ toast(en?'Workspace imported':'Workspace berhasil diimpor');
+ return true;
+}
+$('loadBk').onclick=async()=>{try{const raw=JSON.parse($('bkIn').value);if(await wsApplyImport(raw,false))$('bkIn').value=''}catch(e){toast(LANG==='en'?'Invalid backup':'Backup tidak valid')}};
+$('expWs').onclick=async()=>{
+ const b=$('expWs');b.disabled=true;
+ try{
+  const base=JSON.parse(await masterJSON());
+  if(sb&&WS){
+   try{
+    const [{data:vs},{data:vacs}]=await Promise.all([sb.from('vacancy_sources').select('*').eq('workspace_id',WS.id),sb.from('vacancies').select('*').eq('workspace_id',WS.id)]);
+    if(vs&&vs.length)base.vacancy_sources=vs;
+    if(vacs&&vacs.length)base.vacancies=vacs;
+   }catch(e){}
+  }
+  const blob=new Blob([JSON.stringify(base,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  const nm=(WS?WS.name:'Planner').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,50)||'Workspace';
+  a.href=URL.createObjectURL(blob);a.download=`te.threal - ${nm} - ${T}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  toast(LANG==='en'?'Workspace exported':'Workspace diekspor');
+ }catch(e){toast(LANG==='en'?'Export failed':'Gagal mengekspor')}
+ b.disabled=false;
+};
+let impAsNew=false;
+$('impWsHere').onclick=()=>{impAsNew=false;$('impWsFile').value='';$('impWsFile').click()};
+$('impWsNew').onclick=()=>{impAsNew=true;$('impWsFile').value='';$('impWsFile').click()};
+$('impWsFile').onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{const raw=JSON.parse(await f.text());await wsApplyImport(raw,impAsNew)}
+ catch(err){toast(LANG==='en'?'Invalid workspace file':'File workspace tidak valid')}
+ e.target.value='';
+};
 let clearArm=0;
 $('clearSample').onclick=()=>{const b=$('clearSample');if(Date.now()-clearArm>4000){clearArm=Date.now();b.textContent='Klik lagi untuk menghapus '+posts().length+' konten';setTimeout(()=>{b.textContent='Hapus semua konten akun ini'},4000);return}
  lastDel=null;S.brands[brand]=[];S.sample=false;clearArm=0;b.textContent='Hapus semua konten akun ini';save();render();toast('Semua konten akun ini dihapus')};
