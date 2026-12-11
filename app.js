@@ -2169,6 +2169,7 @@ function ntQuiet(k){return k==='chat'||k==='group'||k==='dm'}
 const ntMine=n=>!ntQuiet(n.kind)&&(!n.workspace_id||!!(WS&&n.workspace_id===WS.id));
 const ntUnread=()=>NT.list.filter(n=>!n.read_at&&ntMine(n)).length;
 const ntTitle=t=>LANG==='en'?String(t||'').replace(/(\d+) pesan baru/,(m,n)=>n+' new message'+(+n>1?'s':'')).replace(/pesan baru/,'new message'):String(t||'');
+const ntBody=b=>{const s=String(b||'');const i=s.indexOf('[call]');if(i<0)return s;const pfx=s.slice(0,i),raw=s.slice(i);if(typeof callPreview==='function'&&callLog(raw))return pfx+callPreview(raw,false);return pfx+(LANG==='en'?'Call':'Panggilan')};
 const ntAgo=t=>{const s=(Date.now()-new Date(t))/1000,en=LANG==='en';if(s<60)return en?'just now':'baru saja';if(s<3600)return Math.floor(s/60)+(en?'m ago':' mnt lalu');if(s<86400)return Math.floor(s/3600)+(en?'h ago':' jam lalu');if(s<7*86400)return Math.floor(s/86400)+(en?'d ago':' hari lalu');return new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
 function wsUnread(){const m={};NT.list.forEach(n=>{if(!n.read_at&&!ntQuiet(n.kind)&&n.workspace_id&&WS&&n.workspace_id!==WS.id&&WSL.some(w=>w.id===n.workspace_id))m[n.workspace_id]=(m[n.workspace_id]||0)+1});return m}
 function renderBell(){const n=ntUnread();if(typeof fillWS==='function'&&WSL.length){const k=JSON.stringify(wsUnread());if(k!==renderBell._k){renderBell._k=k;fillWS()}}const b=$('bellN');b.hidden=!n;b.textContent=n?(n>99?'99+':String(n)):'';$('bellBtn').setAttribute('aria-label',(LANG==='en'?'Notifications':'Notifikasi')+(n?` (${n})`:''));
@@ -2176,7 +2177,7 @@ function renderBell(){const n=ntUnread();if(typeof fillWS==='function'&&WSL.leng
  const L=NT.list.filter(ntMine);const other=wsUnread();const oth=Object.entries(other).map(([id,c])=>({id,c,name:(WSL.find(w=>w.id===id)||{}).name||''})).filter(x=>x.name);
  const scope=WS?`<div class="bpscope">${en?'Showing':'Menampilkan'} <b>${esc(WS.name||'')}</b>${en?' + tags in your chats':' + tag di chat'}</div>`:'';
  const othH=oth.length?`<div class="bpother">${en?'New in other workspaces:':'Baru di workspace lain:'} ${oth.map(x=>`<button type="button" class="lnk" data-wsgo="${esc(x.id)}">${esc(x.name)} (${x.c})</button>`).join(' ')}</div>`:'';
- $('bellList').innerHTML=scope+othH+(L.length?L.map(x=>`<button type="button" class="bpi${x.read_at?'':' un'}" data-nid="${x.id}"><span class="bpdot"></span><span><b>${esc(ntTitle(x.title))}</b>${x.body?`<p>${esc(x.body)}</p>`:''}<small>${ntAgo(x.created_at)}</small></span></button>`).join('')
+ $('bellList').innerHTML=scope+othH+(L.length?L.map(x=>`<button type="button" class="bpi${x.read_at?'':' un'}" data-nid="${x.id}"><span class="bpdot"></span><span><b>${esc(ntTitle(x.title))}</b>${x.body?`<p>${esc(ntBody(x.body))}</p>`:''}<small>${ntAgo(x.created_at)}</small></span></button>`).join('')
   :`<div class="bpempty">${WS?(en?'No notifications in this workspace yet.':'Belum ada notifikasi di workspace ini.'):(en?'No notifications yet.':'Belum ada notifikasi.')}</div>`);
  $('bellAll').hidden=!n;renderPush()}
 async function ntLoad(){if(!sb||!me)return;try{const {data}=await sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(120);NT.list=data||[]}catch(e){}renderBell()}
@@ -2202,7 +2203,7 @@ function ntSound(){if(!SND_ON||Date.now()-sndLast<1200)return;sndLast=Date.now()
  try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(60)}catch(e){}}
 const NTICON={call:'📞',unreplied:'⏰',chat:'💬',dm:'✉️',mention:'🏷️',group:'👥',gmention:'🏷️',gadd:'👥',approval:'✅',schedule:'📅',soon:'⏰',insight:'📊',plan:'💳',test:'🔔'};
 function ntPop(n){const box=$('ntPops');if(!box)return;const en=LANG==='en';const wsn=n.workspace_id&&WS&&n.workspace_id!==WS.id?(WSL.find(w=>w.id===n.workspace_id)||{}).name:'';
- const b=document.createElement('button');b.type='button';b.className='ntp';b.dataset.nid=n.id;const ic=NTICON[n.kind]||'🔔';const t0=ntTitle(n.title);const ttl=t0.startsWith(ic)?t0.slice(ic.length).trim():t0;b.innerHTML=`<span class="ni" aria-hidden="true">${ic}</span><span><b>${esc(ttl)}</b>${n.body?`<p>${esc(n.body)}</p>`:''}${wsn?`<small>● ${esc(wsn)}</small>`:''}</span>`;
+ const b=document.createElement('button');b.type='button';b.className='ntp';b.dataset.nid=n.id;const ic=NTICON[n.kind]||'🔔';const t0=ntTitle(n.title);const ttl=t0.startsWith(ic)?t0.slice(ic.length).trim():t0;b.innerHTML=`<span class="ni" aria-hidden="true">${ic}</span><span><b>${esc(ttl)}</b>${n.body?`<p>${esc(ntBody(n.body))}</p>`:''}${wsn?`<small>● ${esc(wsn)}</small>`:''}</span>`;
  b.onclick=()=>{b.remove();openNotif(n.id)};box.prepend(b);while(box.children.length>3)box.lastChild.remove();
  setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),320)},6000)}
 function renderSnd(){const c=$('sndOn');if(c)c.checked=SND_ON}
